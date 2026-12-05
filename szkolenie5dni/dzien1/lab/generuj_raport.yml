@@ -1,5 +1,5 @@
 ---
-# L3 — Krok 4: generowanie raportu z szablonu Jinja2
+# L3 — D2 (dodatkowe): generowanie raportu z szablonu Jinja2
 # Uruchomienie:
 #   ansible-playbook generuj_raport.yml
 #   cat /tmp/akademia/raport.txt

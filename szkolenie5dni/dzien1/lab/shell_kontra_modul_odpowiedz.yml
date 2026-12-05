@@ -1,5 +1,5 @@
 ---
-# L4 — Kroki 6 i 7: shell kontra moduł, parametr creates (ROZWIĄZANIE)
+# L4 — Krok 4 i D5: shell kontra moduł, parametr creates (ROZWIĄZANIE)
 # Uruchomienie:
 #   ansible-playbook -i inventory/hosts.yml shell_kontra_modul_odpowiedz.yml
 

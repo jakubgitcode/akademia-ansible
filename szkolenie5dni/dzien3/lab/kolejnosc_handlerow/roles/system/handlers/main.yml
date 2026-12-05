@@ -1,0 +1,4 @@
+---
+- name: Przeładuj system
+  ansible.builtin.debug:
+    msg: "HANDLER roli system"

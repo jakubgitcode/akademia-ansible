@@ -1,0 +1,4 @@
+---
+# Zależność: rola system wykona się przed tą rolą (i tylko raz w playu, choć potrzebują jej obie).
+dependencies:
+  - role: system

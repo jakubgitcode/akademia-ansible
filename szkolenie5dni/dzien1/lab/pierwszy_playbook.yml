@@ -3,7 +3,8 @@
 # Uruchomienie:
 #   ansible-playbook -i inventory/hosts.yml pierwszy_playbook.yml
 #
-# Uzupelnij miejsca oznaczone # TODO.
+# Uzupelnij miejsca oznaczone # TODO. Obowiazkowe: krok 2 (ping) i krok 3 (file) z L4_playbook.md;
+# dodatkowe: D1 (powitanie) i D2 (wizytowka).
 # Playbook dziala od razu: zadania do uzupelnienia maja na razie zastepczy debug z napisem TODO.
 # Uzupelniaj po jednym zadaniu i uruchamiaj playbook po kazdej zmianie (zastepczy debug usun).
 # Dokumentacja modulu: ansible-doc ansible.builtin.file   (sekcja EXAMPLES na koncu: q konczy, /EXAMPLES szuka)
@@ -15,12 +16,12 @@
 
   vars:
     katalog_lab: /tmp/akademia
-    # TODO: Dodaj zmienna "powitanie" z dowolnym tekstem
+    # TODO (D1, dodatkowe): Dodaj zmienna "powitanie" z dowolnym tekstem
 
   tasks:
 
     - name: Sprawdz polaczenie
-      # TODO: Uzyj modulu ansible.builtin.ping (modul nie przyjmuje parametrow)
+      # TODO (krok 2, obowiazkowe): Uzyj modulu ansible.builtin.ping (modul nie przyjmuje parametrow)
       ansible.builtin.debug:
         msg: "TODO: zamien to zadanie na modul ansible.builtin.ping"
 
@@ -32,13 +33,13 @@
           RAM: {{ ansible_facts.memtotal_mb }} MB
 
     - name: Wyswietl powitanie
-      # TODO: Uzyj modulu ansible.builtin.debug
+      # TODO (D1, dodatkowe): Uzyj modulu ansible.builtin.debug
       #       Wyswietl wartosc zmiennej "powitanie"
       ansible.builtin.debug:
         msg: "TODO: wyswietl tu zmienna powitanie"
 
     - name: Stworz katalog laboratoryjny
-      # TODO: Uzyj modulu ansible.builtin.file
+      # TODO (krok 3, obowiazkowe): Uzyj modulu ansible.builtin.file
       #       Sciezka: uzyj zmiennej katalog_lab
       #       Stan: directory
       #       Uprawnienia: '0755'
@@ -49,7 +50,7 @@
     - name: Zapisz wizytowke hosta do pliku
       ansible.builtin.copy:
         dest: "{{ katalog_lab }}/wizytowka.txt"
-        # TODO: W parametrze content umiesc tekst zawierajacy:
+        # TODO (D2, dodatkowe): W parametrze content umiesc tekst zawierajacy:
         #       - nazwe hosta (inventory_hostname)
         #       - dystrybucje (ansible_facts.distribution)
         #       - adres IP (ansible_facts.default_ipv4.address)
@@ -67,5 +68,5 @@
       ansible.builtin.debug:
         msg: "{{ wynik_uptime.stdout }}"
 
-    # Krok 5 (po obiedzie): dopisz tutaj zadanie, które zainstaluje pakiety tree i jq
+    # D4 (dodatkowe, blok 6): dopisz tutaj zadanie, które zainstaluje pakiety tree i jq
     #   moduł ansible.builtin.apt; uprawnienia administratora tylko dla tego zadania (become)

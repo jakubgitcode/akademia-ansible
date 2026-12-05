@@ -1,0 +1,6 @@
+---
+- name: Konfiguracja www
+  ansible.builtin.debug:
+    msg: "zadanie roli www"
+  changed_when: true
+  notify: Restartuj www

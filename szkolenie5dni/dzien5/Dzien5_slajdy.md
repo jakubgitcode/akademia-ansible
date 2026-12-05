@@ -76,7 +76,7 @@ Jakub Muszyński
 - każde zadanie zapisane: kto, co, wynik
 - przycisk, harmonogram, API; uprawnienia per szablon
 
-AWX — projekt otwartoźródłowy; Ansible Automation Platform — wersja Red Hat z pomocą techniczną.
+AWX — projekt otwartoźródłowy; Ansible Automation Platform — wersja Red Hat z pomocą techniczną; Ascender (CIQ) — fork AWX z regularnymi wydaniami.
 
 ---
 
@@ -92,7 +92,7 @@ kto może wdrożyć prod              → RBAC (Execute)
 ```
 
 - AWX uruchamia zadania w kontenerach: execution environments
-- Wydania AWX wstrzymane od 24.6.1 (lipiec 2024), projekt w przebudowie; AAP rozwijane dalej
+- Wydania AWX wstrzymane od 24.6.1 (lipiec 2024); rozwijane dalej: AAP i Ascender (fork AWX)
 
 ---
 

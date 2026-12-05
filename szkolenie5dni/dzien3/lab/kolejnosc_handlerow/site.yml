@@ -1,0 +1,37 @@
+---
+# Kolejność: pre_tasks, roles, tasks, post_tasks i handlery między nimi.
+#   ansible-playbook site.yml
+# Każde zadanie zgłasza zmianę (changed_when: true), więc każde notify naprawdę powiadamia handler.
+- name: Kolejność sekcji i handlerów
+  hosts: localhost
+  gather_facts: false
+
+  pre_tasks:
+    - name: Pre_tasks — przed rolami
+      ansible.builtin.debug:
+        msg: "pre_tasks"
+      changed_when: true
+      notify: Handler playa
+
+  roles:
+    - baza   # najpierw jej zależność: system
+    - www    # system już był — drugi raz się nie wykona
+
+  tasks:
+    - name: Tasks — po rolach
+      ansible.builtin.debug:
+        msg: "tasks; powiadamiam: Handler playa i Restartuj baza"
+      changed_when: true
+      notify:
+        - Handler playa
+        - Restartuj baza   # już powiadomiony w roli — i tak wykona się raz
+
+  post_tasks:
+    - name: Post_tasks — po handlerach z ról i tasks
+      ansible.builtin.debug:
+        msg: "post_tasks"
+
+  handlers:
+    - name: Handler playa
+      ansible.builtin.debug:
+        msg: "HANDLER playa"

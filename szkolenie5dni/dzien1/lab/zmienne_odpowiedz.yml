@@ -1,5 +1,5 @@
 ---
-# L5 — Krok 7: zmienne w playbooku kontra zmienne z inventory (ROZWIĄZANIE)
+# L5 — D2: zmienne w playbooku kontra zmienne z inventory (ROZWIĄZANIE)
 # Uruchomienie:
 #   ansible-playbook -i inventory/hosts.yml zmienne_odpowiedz.yml
 #   ansible-playbook -i inventory/hosts.yml zmienne_odpowiedz.yml -e 'ciekawa_zmienna="z linii poleceń"'

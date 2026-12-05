@@ -1,0 +1,11 @@
+---
+- name: Restartuj baza
+  ansible.builtin.debug:
+    msg: "HANDLER roli baza"
+  listen: restartuj wszystko
+
+# Ta sama nazwa jest w obu rolach (baza i www) — patrz ta_sama_nazwa.yml.
+- name: Przeładuj konfigurację
+  ansible.builtin.debug:
+    msg: "HANDLER Przeładuj konfigurację z roli baza"
+  listen: przeładuj wszystko

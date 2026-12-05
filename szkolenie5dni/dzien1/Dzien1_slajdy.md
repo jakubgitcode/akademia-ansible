@@ -113,6 +113,7 @@ grep -R   :)
 - Każdy ma własne hosty: web01 (dev) i web02 (prod), Ubuntu 24.04
 - Ansible instalujesz na swojej maszynie (control node); hosty potrzebują tylko SSH i Pythona
 - Instrukcje: dzien1/lab/L1…L5; rozwiązania obok, w plikach \*\_odpowiedz
+- Każdy lab: najpierw obowiązkowe kroki (proste), potem dodatkowe — ile zdążysz
 - Utknąłeś na 5 minut? Wołaj prowadzącego
 
 ---
@@ -149,11 +150,49 @@ grep -R   :)
 
 ---
 
+## Ansible w jednym obrazku
+<!-- Zamiennik slajdu „Ansible w jednym obrazku” (schemat z kształtów w pptx) dla wersji Marp; pptx_do_marp.py wstawia
+     ten plik zamiast tekstu wyciągniętego ze slajdu. Zmieniasz schemat w build_dzien1_deck.py — popraw i ten plik.
+     Tabela zamiast rysunku ASCII: w Marp czyta się ją z daleka, rysunek wymagał małej czcionki. -->
+
+**Ansible to program, który uruchamia małe programy (moduły) na innych komputerach**
+
+| Twoja maszyna (control node) | | Host web01 |
+|---|:-:|---|
+| inventory — **gdzie**<br>playbook, `ansible -m` — **co**<br>moduły — programiki: ping, file, apt … | | wystarczy SSH i Python |
+| 1. łączy się z hostem | **SSH →** | |
+| 2. kopiuje moduł `file.py` | **→** | |
+| | | 3. uruchamia go:<br>`python3 file.py path=/tmp/akademia state=directory` |
+| 4. pokazuje wynik | **← JSON** | `"changed": true` |
+| | | 5. usuwa moduł |
+
+- Na ekranie: **ok** — nic nie zmienił · **changed** — zmienił · **failed** — błąd.
+- To samo na każdym hoście z inventory, kilka naraz.
+
+---
+
+## Elementy Ansible
+<!-- Zamiennik slajdu „Elementy Ansible” (siatka kształtów w pptx) dla wersji Marp. Zmieniasz slajd
+     w build_dzien1_deck.py — popraw i ten plik. -->
+
+| Element | Co to jest | Lab |
+|---|---|---|
+| **Control node** | komputer z Ansible; stąd uruchamiasz polecenia | L1 |
+| **Host (managed node)** | serwer, którym zarządzasz; wystarczy SSH i Python | L1 |
+| **Inventory** | lista hostów i grup: GDZIE | L1, L5 |
+| **Moduł** | programik, który robi jedną rzecz: ping, file, apt, copy | L2 |
+| **Zadanie (task)** | jedno wywołanie modułu z parametrami | L2, L4 |
+| **Playbook** | plik YAML: na których hostach, jakie zadania, po kolei | L4 |
+| **Zmienne i Jinja2** | `{{ nazwa }}` wstawia wartość do zadania albo pliku | L3, L5 |
+| **Wynik: ok / changed / failed** | 2. uruchomienie bez zmian = idempotencja | L2, L4 |
+
+---
+
 ## Ansible w kilka minut
 
 **Akademia**Ansible.pl
 
-![bg right:45% contain](slajdy_obrazy/s010_1.png)
+![bg right:45% contain](slajdy_obrazy/s012_1.png)
 
 ---
 
@@ -169,7 +208,7 @@ ansible -m ping localhost
 
 ## Wprowadzenie - moduł
 
-![h:440](slajdy_obrazy/s012_2.png)
+![h:440](slajdy_obrazy/s014_2.png)
 
 ---
 
@@ -203,7 +242,7 @@ $ ansible -m shell -a ‘hostname’ jakas-nazwa-hosta
 
 ## Wykonanie modułu ad-hoc (w CLI)
 
-![h:440](slajdy_obrazy/s015_3.png)
+![h:440](slajdy_obrazy/s017_3.png)
 
 ---
 
@@ -302,10 +341,10 @@ Główne cechy:
 
 Idempotentność
 
-![bg right:45% contain](slajdy_obrazy/s025_4.png)
-![bg right:45% contain](slajdy_obrazy/s025_5.png)
-![bg right:45% contain](slajdy_obrazy/s025_6.png)
-![bg right:45% contain](slajdy_obrazy/s025_7.png)
+![bg right:45% contain](slajdy_obrazy/s027_4.png)
+![bg right:45% contain](slajdy_obrazy/s027_5.png)
+![bg right:45% contain](slajdy_obrazy/s027_6.png)
+![bg right:45% contain](slajdy_obrazy/s027_7.png)
 
 <!--
 DeklaratywnyBezagentowy
@@ -317,7 +356,7 @@ DeklaratywnyBezagentowy
 
 **Akademia**Ansible.pl
 
-![bg right:45% contain](slajdy_obrazy/s026_8.png)
+![bg right:45% contain](slajdy_obrazy/s028_8.png)
 
 ---
 
@@ -389,11 +428,15 @@ Przykłady w konsoli z dokumentacji
 
 **30 minut · L2\_adhoc.md**
 
-- command, shell, raw — czym się różnią
-- fakty: moduł setup; dokumentacja: ansible-doc
+**Obowiązkowe (15 min): kroki 1–3**
+
+- command kontra shell
 - file dwa razy: CHANGED → SUCCESS (idempotencja)
-- cudzysłowy: gdzie rozwija się $USER
-- copy, apt i --become
+```
+apt bez --become i z --become
+```
+
+Dodatkowe: fakty, ansible-doc, copy z --check --diff, cudzysłowy, raw
 
 ---
 
@@ -761,7 +804,7 @@ YAML jest łatwo czytelny dla ludzi i jest szeroko używany w wielu narzędziach
 
 ## Format - YAML
 
-![h:440](slajdy_obrazy/s038_9.png)
+![h:440](slajdy_obrazy/s040_9.png)
 
 ---
 
@@ -939,10 +982,13 @@ Jinja2 jest używany do dynamicznego generowania dokumentów tekstowych na podst
 
 **30 minut · L3\_yaml\_jinja.md · lokalnie, bez hostów**
 
-- dane.yml: lista, słownik, lista słowników
-- dostęp do danych: slownik.klucz, lista\[0\]
-- filtry: default, join, length, map, selectattr
-- bonus: pętla w szablonie raportu
+**Obowiązkowe (15 min): kroki 1–3**
+
+- dane.yml: lista i słownik
+- struktury\_danych.yml, zadania 2–3: slownik.klucz, lista\[1\]
+- jinja\_filtry.yml, zadania 1–2: default, join
+
+Dodatkowe: pozostałe zadania (map, selectattr), pętla w szablonie raportu
 
 ---
 
@@ -1026,7 +1072,7 @@ Playbooki Ansible są idempotentne, co oznacza, że możesz je uruchamiać wielo
 
 Playbook to ‘plan wykonania’ wielu modułów (tasks), w ściśle określony sposób.
 
-![bg right:45% contain](slajdy_obrazy/s056_10.png)
+![bg right:45% contain](slajdy_obrazy/s058_10.png)
 
 ---
 
@@ -1046,8 +1092,8 @@ $ ansible-playbook scieżka/jakiś_playbook.yml -i jakieś_inventory --diff --ch
 
 ## Wykonanie prostego playbooka
 
-![h:220](slajdy_obrazy/s058_11.png)
-![h:220](slajdy_obrazy/s058_12.jpg)
+![h:220](slajdy_obrazy/s060_11.png)
+![h:220](slajdy_obrazy/s060_12.jpg)
 
 ---
 
@@ -1082,13 +1128,15 @@ ansible-playbook -i inventory/hosts.yml play.yml   # 2. raz
 
 ## Lab L4 — pierwszy playbook
 
-**35 minut · L4\_playbook.md, kroki 1–4**
+**35 minut · L4\_playbook.md, część 1**
 
-- uzupełnij TODO w pierwszy\_playbook.yml
-- --syntax-check → --check --diff → uruchomienie
-- zmień treść wizytówki: ile zadań jest teraz changed?
+**Obowiązkowe (15 min): kroki 1–3**
 
-**Gotowe, gdy: drugie uruchomienie daje changed=0**
+- uruchom pierwszy\_playbook.yml i przeczytaj wynik
+- zamień zastępczy debug na ping, potem na file
+- drugie uruchomienie: changed=0
+
+Dodatkowe: własna zmienna, wizytówka z faktów, --syntax-check i --check --diff
 
 ---
 
@@ -1269,7 +1317,7 @@ group_vars/all.yml          ← najsłabsze
 Wszystko jest słownikiem :)
 ```
 
-![bg right:45% contain](slajdy_obrazy/s072_13.jpg)
+![bg right:45% contain](slajdy_obrazy/s074_13.jpg)
 
 ---
 
@@ -1310,10 +1358,15 @@ server {
 
 **30 minut · L5\_zmienne.md**
 
-- ciekawa\_zmienna: odkomentuj po kolei all → webservers → prod → host\_vars
-- przed każdym uruchomieniem zapisz, czego się spodziewasz
-- -e i vars w playbooku
-- pułapka: cudzysłowy w -e
+**Obowiązkowe (15 min): kroki 1–4**
+
+- ciekawa\_zmienna: odkomentuj group\_vars/all, potem host\_vars/web01
+- przed każdym uruchomieniem powiedz, czego się spodziewasz
+```
+ansible-inventory --host i -e
+```
+
+Dodatkowe: grupy webservers i prod, vars w playbooku, cudzysłowy w -e
 
 ---
 
@@ -1372,13 +1425,14 @@ Nie ma modułu? command z creates albo removes; changed\_when — dzień 4.
 
 ## Lab L4 — część 2
 
-**20 minut · L4\_playbook.md, kroki 5–7**
+**20 minut · L4\_playbook.md, część 2**
 
-- pakiety tree i jq: become tylko dla jednego zadania
+**Obowiązkowe (10 min): krok 4**
+
 - shell\_kontra\_modul.yml: --check, potem dwa uruchomienia
-- creates: ssh-keygen tylko raz
+- dlaczego shell jest znowu changed, a apt — ok?
 
-Krok 8 (własny playbook od zera) — zadanie domowe
+Dodatkowe: pakiety tree i jq z become, creates; D6 (własny playbook) — zadanie domowe
 
 ---
 
@@ -1396,8 +1450,8 @@ Krok 8 (własny playbook od zera) — zadanie domowe
 
 ## Zadanie domowe
 
-- L3, krok 4: raport z szablonu (pętla w Jinja2)
-- L4, krok 8: własny playbook od zera (/tmp/host\_is\_ready)
+- L4, D6: własny playbook od zera (/tmp/host\_is\_ready)
+- Dodatkowe zadania z L2–L5, których nie zdążyłeś (np. L3, D2: raport z szablonu)
 - Pytania z sekcji „Sprawdzenie” w L1–L5 — omówimy rano
 - Chętni: poproś asystenta AI o playbook instalujący htop i sprawdź: moduł czy shell? idempotentny?
 
@@ -1407,4 +1461,4 @@ Krok 8 (własny playbook od zera) — zadanie domowe
 
 
 
-![bg right:45% contain](slajdy_obrazy/s082_14.png)
+![bg right:45% contain](slajdy_obrazy/s084_14.png)

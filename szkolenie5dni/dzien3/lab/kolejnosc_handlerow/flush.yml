@@ -1,0 +1,21 @@
+---
+# meta: flush_handlers i role wołane z tasks: import_role a include_role.
+#   ansible-playbook flush.yml
+- name: Handlery wcześniej niż na końcu sekcji
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Rola baza przez import_role
+      ansible.builtin.import_role:
+        name: baza
+
+    - name: Wykonaj teraz handlery powiadomione do tej pory
+      ansible.builtin.meta: flush_handlers
+
+    - name: Rola www przez include_role (system już był)
+      ansible.builtin.include_role:
+        name: www
+
+    - name: Ostatnie zadanie tasks
+      ansible.builtin.debug:
+        msg: "koniec tasks; handler roli www dopiero po nim"

@@ -1,82 +1,83 @@
 # L3 — YAML i Jinja2 (blok 3, 30 min)
 
+Obowiązkowe: kroki 1–3 (ok. 15 minut). Potem dodatkowe — ile zdążysz; reszta w domu.
+
 ## Cel
-Przećwiczyć czytanie struktur danych YAML (listy, słowniki, zagnieżdżenia) oraz podstawy Jinja2:
-dostęp do danych i filtry.
+Czytać dane w YAML (listy, słowniki) i wstawiać je do tekstu wyrażeniami Jinja2 `{{ }}`.
+Tego samego zapisu użyjesz od jutra w każdym playbooku i szablonie konfiguracji.
 
 ## Środowisko
 Ten lab wykonujesz **lokalnie** (`hosts: localhost`) — nie potrzebujesz hostów web01 i web02.
-Ćwiczymy sam język: YAML + Jinja2.
 
-> Bez inventory Ansible wypisze ostrzeżenie `provided hosts list is empty, only localhost is available` — to oczekiwane.
-
----
-
-## Przykłady ze slajdów (pokaz prowadzącego)
-
-Dwa gotowe przykłady, które prowadzący uruchamia przed filtrami. Możesz je powtórzyć i zmieniać zmienne:
-
-```bash
-ansible-playbook jinja_w_playbooku.yml                 # {{ }} w argumentach modułów (slajd 41)
-ansible-playbook konfiguracja.yml                      # szablon templates/aplikacja.conf.j2 → /tmp/aplikacja.conf
-cat /tmp/aplikacja.conf
-ansible-playbook konfiguracja.yml                      # 2. raz: changed=0
-ansible-playbook konfiguracja.yml -e aplikacja_port=9090 --check --diff
-```
+> Ansible wypisze ostrzeżenie `provided hosts list is empty, only localhost is available` — to oczekiwane.
 
 ---
 
-## Krok 1 — Analiza struktur danych (5 min)
+## Część obowiązkowa
 
-Otwórz plik `dane.yml` i odpowiedz na pytania (na papierze / w głowie):
+### Krok 1 — Przeczytaj dane (3 min)
 
-1. Co jest **listą**, a co **słownikiem**?
-2. Czym jest `uzytkownicy` — lista? słownik? lista słowników?
-3. Czym jest `srodowiska` — jak dostać się do `db_host` środowiska `prod`?
-4. Dlaczego `wersja: "2.5.1"` jest w cudzysłowie, a `port: 8080` nie?
-5. Ilu użytkowników jest aktywnych (`aktywny: true`)?
+Otwórz `dane.yml`. Dwa rodzaje struktur:
+- **lista** — elementy z myślnikiem `- ...`, liczone od 0 (np. `pakiety`),
+- **słownik** — pary `klucz: wartość` (np. `aplikacja`).
 
-Sprawdź, że plik jest poprawnym YAML-em:
-```bash
-python3 -c "import yaml; print(yaml.safe_load(open('dane.yml')))"
-```
+Odpowiedz w głowie: czym jest `uzytkownicy`? (podpowiedź: lista, której elementy są słownikami)
 
-## Krok 2 — Dostęp do struktur danych (10 min)
+### Krok 2 — Dostęp do danych (7 min)
 
-Otwórz `struktury_danych.yml` i zastąp teksty `"TODO"` właściwymi wyrażeniami Jinja2.
+Otwórz `struktury_danych.yml`. Zadanie 1 jest rozwiązane jako przykład:
 
-```bash
-ansible-playbook struktury_danych.yml      # działa od razu (wyświetla TODO); uruchamiaj po każdej zmianie
-```
-
-Wskazówki:
 ```yaml
-{{ slownik.klucz }}           # dostęp do klucza słownika
-{{ slownik['klucz'] }}        # zapis równoważny
-{{ lista[0] }}                # pierwszy element listy (liczymy od 0!)
-{{ lista_slownikow[1].pole }} # pole drugiego elementu
+msg: "Aplikacja {{ aplikacja.nazwa }} w wersji {{ aplikacja.wersja }}"
 ```
 
-## Krok 3 — Filtry Jinja2 (15 min)
+Uruchom playbook (działa od razu, w miejscach do uzupełnienia wypisuje `TODO`):
 
-Otwórz `jinja_filtry.yml` i uzupełnij miejsca oznaczone `# TODO`.
+```bash
+ansible-playbook struktury_danych.yml
+```
+
+Uzupełnij **zadania 2 i 3**: zamień słowo `TODO` w `msg` na wyrażenie Jinja2. Wzory:
+
+```yaml
+{{ slownik.klucz }}           # klucz słownika:          aplikacja.nazwa
+{{ lista[0] }}                # pierwszy element listy:   pakiety[0]
+{{ lista[0].pole }}           # pole pierwszego elementu: uzytkownicy[0].uid
+```
+
+Uruchamiaj playbook po każdej zmianie. Oczekiwany wynik zadania 2: `Drugi pakiet to: postgresql`.
+
+### Krok 3 — Filtry (5 min)
+
+Filtr przerabia wartość: `{{ wartość | filtr }}`. Otwórz `jinja_filtry.yml` i uzupełnij **zadania 1 i 2**:
+
+```yaml
+{{ opis_projektu | default('brak opisu') }}   # wartość zastępcza, gdy zmiennej nie ma
+{{ pakiety | join(', ') }}                     # lista → jeden tekst
+```
 
 ```bash
 ansible-playbook jinja_filtry.yml
 ```
 
-Filtry, których będziesz potrzebować:
-```yaml
-| default('wartość')          # gdy zmienna nie istnieje
-| join(', ')                  # lista → tekst
-| length                      # liczba elementów
-| upper                       # wielkie litery
-| map(attribute='pole')       # wyciągnij pole z listy słowników
-| selectattr('pole')          # przefiltruj listę słowników
-| list                        # zamknięcie wyniku map/selectattr w listę
-```
+Oczekiwany wynik zadania 2: `Pakiety: nginx, postgresql, redis`.
 
-## Krok 4 (bonus albo zadanie domowe) — pętla w szablonie
+**Gotowe, gdy:** zadania 2–3 w `struktury_danych.yml` i 1–2 w `jinja_filtry.yml` wypisują dane zamiast `TODO`.
+
+---
+
+## Dodatkowe
+
+### D1 — Reszta zadań
+
+- `struktury_danych.yml`, zadania 4–6: grupy anny, baza prod (spróbuj obu zapisów: `srodowiska.prod.db_host`
+  i `srodowiska['prod']['db_host']`), pętla po użytkownikach (`item.name`).
+- `jinja_filtry.yml`, zadania 3–7: `length`, `upper`, `map(attribute='name')`, `selectattr('aktywny')`,
+  `srodowiska.keys()`. Po `map` i `selectattr` dopisz `| list`, inaczej zobaczysz `<generator object ...>`.
+
+Sprawdź też, że plik jest poprawnym YAML-em: `python3 -c "import yaml; print(yaml.safe_load(open('dane.yml')))"`.
+
+### D2 — Pętla w szablonie (albo zadanie domowe)
 
 Otwórz `templates/raport.txt.j2` i uzupełnij miejsca `TODO`. Playbook `generuj_raport.yml` wygeneruje z szablonu plik.
 
@@ -92,15 +93,25 @@ Składnia pętli w szablonie:
 {% endfor %}
 ```
 
-Szablony do plików konfiguracyjnych usług to temat dnia 2 — tu poznajesz składnię.
+### D3 — Przykłady ze slajdów
+
+Dwa przykłady, które prowadzący pokazał przed filtrami. Zmieniaj zmienne i uruchamiaj:
+
+```bash
+ansible-playbook jinja_w_playbooku.yml                 # {{ }} w argumentach modułów
+ansible-playbook konfiguracja.yml                      # szablon templates/aplikacja.conf.j2 → /tmp/aplikacja.conf
+cat /tmp/aplikacja.conf
+ansible-playbook konfiguracja.yml                      # 2. raz: changed=0
+ansible-playbook konfiguracja.yml -e aplikacja_port=9090 --check --diff
+```
 
 ---
 
 ## Sprawdzenie
 - Jak dostać się do elementu listy, a jak do klucza słownika w Jinja2?
-- Co zwraca `uzytkownicy | map(attribute='name')` i po co na końcu `| list`?
-- Czym różni się `{{ }}` od `{% %}`?
 - Po co filtr `default()` i przed jakim błędem chroni?
+- (dodatkowe) Co zwraca `uzytkownicy | map(attribute='name')` i po co na końcu `| list`?
+- (dodatkowe) Czym różni się `{{ }}` od `{% %}`?
 
 ## Odpowiedzi
 - `struktury_danych_odpowiedz.yml`

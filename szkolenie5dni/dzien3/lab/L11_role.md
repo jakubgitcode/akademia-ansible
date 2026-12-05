@@ -132,7 +132,21 @@ ansible-playbook import_include.yml --list-tags
 Uzupełnij `roles/aplikacja/meta/main.yml` (`author`, `description`, `platforms`: Ubuntu `noble`)
 i `README.md` roli: co robi, jakie ma parametry. Wzór: `odpowiedz/roles/aplikacja/`.
 
+### Krok 10 (jeśli zdążysz) — handlery przy kilku rolach
+
+Katalog `kolejnosc_handlerow/` to osobny mały projekt (tylko `localhost`, kilka sekund): kiedy wykonują się handlery
+z ról, jak zależności ról, `meta: flush_handlers` i pułapka dwóch handlerów o tej samej nazwie w różnych rolach.
+Instrukcja z oczekiwanym wynikiem: [`kolejnosc_handlerow/README.md`](kolejnosc_handlerow/README.md).
+
+```bash
+cd kolejnosc_handlerow
+ansible-playbook site.yml              # pre_tasks → handlery → roles + tasks → handlery → post_tasks
+ansible-playbook ta_sama_nazwa.yml     # dwie role, jedna nazwa handlera: wykona się tylko jeden
+cd ..
+```
+
 ## Sprawdzenie
+- Handler powiadomiony w roli z `roles:` — wykona się przed `tasks` playa czy po nich?
 - Czym różni się `defaults/` od `vars/` w roli? Gdzie trzymasz port aplikacji, a gdzie listę pakietów?
 - Skąd rola wie, gdzie szukać `config.cfg.j2` i katalogu `naszaaplikacja/`?
 - Dlaczego `changed=0` po przeróbce jest dobrym testem?

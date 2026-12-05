@@ -10,7 +10,7 @@ klient ──► web01: load balancer (nginx, :80) ──► web02, web03: aplik
 | Lab | Kiedy | Temat | Czas |
 |---|---|---|---|
 | [L11, część A](L11_role.md) | blok 1 | playbook z dnia 2 → rola `aplikacja` | 25 min |
-| [L11, część B](L11_role.md#część-b--rola-w-siteyml-blok-2) | blok 2 | `site.yml` z rolą, `defaults` a `vars`, `import_role` a `include_role` | 35 min |
+| [L11, część B](L11_role.md#część-b--rola-w-siteyml-blok-2) | blok 2 | `site.yml` z rolą, `defaults` a `vars`, `import_role` a `include_role`; dla chętnych: [kolejność handlerów przy kilku rolach](kolejnosc_handlerow/README.md) | 35 min |
 | [L12](L12_galaxy.md) | blok 3 | Galaxy i kolekcje, przypięte wersje | 30 min |
 | [L13](L13_baza.md) | bloki 4 i 5 | baza danych z roli z Galaxy, spięcie przez `hostvars` | 35 + 35 min |
 | [L14](L14_balanser.md) | bloki 6 i 7 | load balancer, skalowanie na trzeci host, diagnoza warstwami | 35 + 15 min |

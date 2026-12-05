@@ -1,0 +1,3 @@
+---
+# Rola wspólna: baza i www mają ją w zależnościach, a i tak wykona się raz.
+dependencies: []

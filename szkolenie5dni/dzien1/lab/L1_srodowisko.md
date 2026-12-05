@@ -154,8 +154,12 @@ Katalog `przyklad_cfg/` to osobny mały projekt: `ansible.cfg` z opisem każdego
 cd przyklad_cfg
 ansible-config dump --only-changed     # porównaj z wynikiem z kroku 5
 ansible-playbook pokaz_cfg.yml         # uruchom dwa razy: za drugim fakty są z cache
+ansible-config init --disabled -t all > pelny.cfg   # wszystkie opcje z opisami (zakomentowane)
 cd ..
 ```
+
+Skąd brać nazwy ustawień i jak z pełnego wzorca zrobić własny plik: punkt „Wygeneruj pełny wzorzec”
+w [`przyklad_cfg/README.md`](przyklad_cfg/README.md).
 
 ### Sprawdzenie (część B)
 - Skąd Ansible bierze konfigurację i co robi `ansible-config dump --only-changed`?

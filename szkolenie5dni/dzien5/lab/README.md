@@ -8,6 +8,7 @@ Na koniec pokaz Windows i — dla chętnych — własny moduł.
 | [L19, część A](L19_awx.md) | blok 1 | AWX: poświadczenia, projekt z gita, inventory | 25 min |
 | [L19, część B](L19_awx.md#część-b--szablon-ankieta-uprawnienia-blok-2) | blok 2 | szablon zadania, ankieta, harmonogram, uprawnienia | 35 min |
 | [L19, część C](L19_awx.md#część-c--awx-jako-kod-blok-3) | blok 3 | AWX jako kod: kolekcja `awx.awx` | 30 min |
+| [Instalacja AWX](awx/INSTALACJA.md) | blok 3, pokaz | k3s, AWX Operator, AWX 24.6.1 | 10 min |
 | [L20](L20_jakosc.md) | bloki 4 i 5 | ansible-lint (`--fix`), Molecule, test w CI | 35 + 35 min |
 | [L21](L21_przyspieszanie.md) | blok 6 | lookupy, delegacja, `async`; przyspieszanie | 35 min |
 | L1, część B: `~/dzien1/L1_srodowisko.md` (w repozytorium `dzien1/lab/`) | blok 7, w `~/dzien1` | `ansible.cfg`, przypięta wersja, `source_me.sh` | 7 min |

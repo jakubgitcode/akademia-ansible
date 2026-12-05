@@ -1,5 +1,5 @@
 ---
-# L4 — Krok 8: własny playbook od zera (ROZWIĄZANIE)
+# L4 — D6: własny playbook od zera (ROZWIĄZANIE)
 # Uruchomienie:
 #   ansible-playbook -i inventory/hosts.yml moj_pierwszy_playbook_odpowiedz.yml
 # Sprawdzenie:

@@ -1,0 +1,47 @@
+---
+# Pułapka: dwie role mają handler o tej samej nazwie „Przeładuj konfigurację”.
+#   ansible-playbook ta_sama_nazwa.yml
+- name: Ta sama nazwa handlera w dwóch rolach
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    # 1. Obie role powiadamiają „Przeładuj konfigurację” — każda myśli, że swój handler.
+    - name: Baza powiadamia „Przeładuj konfigurację”
+      ansible.builtin.import_role:
+        name: baza
+        tasks_from: przeladuj
+
+    - name: Www też powiadamia „Przeładuj konfigurację”
+      ansible.builtin.import_role:
+        name: www
+        tasks_from: przeladuj
+
+    - name: Wykonaj powiadomione handlery (1)
+      ansible.builtin.meta: flush_handlers
+
+    # 2. Nazwa z nazwą roli. Cudzysłów obowiązkowy: bez niego YAML zrobi z „baza : …” słownik.
+    - name: Powiadom handler konkretnej roli
+      ansible.builtin.debug:
+        msg: "notify: baza : Przeładuj konfigurację"
+      changed_when: true
+      notify: "baza : Przeładuj konfigurację"
+
+    - name: Wykonaj powiadomione handlery (2)
+      ansible.builtin.meta: flush_handlers
+
+    # 3. listen przy tej samej nazwie też nie pomaga.
+    - name: Powiadom temat „przeładuj wszystko” (handlery o tej samej nazwie)
+      ansible.builtin.debug:
+        msg: "notify: przeładuj wszystko"
+      changed_when: true
+      notify: przeładuj wszystko
+
+    - name: Wykonaj powiadomione handlery (3)
+      ansible.builtin.meta: flush_handlers
+
+    # 4. listen przy różnych nazwach („Restartuj baza”, „Restartuj www”): reagują oba.
+    - name: Powiadom temat „restartuj wszystko” (handlery o różnych nazwach)
+      ansible.builtin.debug:
+        msg: "notify: restartuj wszystko"
+      changed_when: true
+      notify: restartuj wszystko

@@ -1,0 +1,7 @@
+---
+# Do ta_sama_nazwa.yml: powiadamia handler o nazwie, którą ma też druga rola.
+- name: Zmiana w www, po której trzeba przeładować konfigurację
+  ansible.builtin.debug:
+    msg: "zadanie roli www: notify Przeładuj konfigurację"
+  changed_when: true
+  notify: Przeładuj konfigurację

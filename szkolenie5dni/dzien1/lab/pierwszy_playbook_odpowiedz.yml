@@ -51,7 +51,7 @@
       ansible.builtin.debug:
         msg: "{{ wynik_uptime.stdout }}"
 
-    # Krok 5 (po obiedzie): pakiety; uprawnienia administratora tylko dla tego zadania
+    # D4 (dodatkowe, blok 6): pakiety; uprawnienia administratora tylko dla tego zadania
     - name: Zainstaluj narzedzia
       ansible.builtin.apt:
         name:
