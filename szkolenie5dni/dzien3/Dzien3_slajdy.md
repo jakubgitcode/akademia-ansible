@@ -247,9 +247,25 @@ To samo dotyczy import\_tasks i include\_tasks. Na start: roles: albo import\_ro
 
 ---
 
+## Handlery przy kilku rolach
+
+```
+pre_tasks      → handlery z pre_tasks
+roles + tasks  → handlery z ról i tasks — razem, po tasks
+post_tasks     → handlery z post_tasks
+```
+
+- Zależność roli (meta/main.yml): przed rolą i tylko raz, choć potrzebują jej dwie role
+- Kolejność handlerów: wg definicji, nie wg notify; między rolami nie polegaj — notify w handlerze albo flush\_handlers
+- Ta sama nazwa handlera w dwóch rolach: wykona się tylko ostatni wczytany → nazwy z nazwą roli
+
+L11, krok 10 (dla chętnych): kolejnosc\_handlerow/ — tylko localhost, kilka sekund
+
+---
+
 ## Lab L11 — część B
 
-**35 minut · L11\_role.md, kroki 5–9**
+**35 minut · L11\_role.md, kroki 5–9 (krok 10 dla chętnych)**
 
 - site.yml: pre\_tasks, roles, post\_tasks
 
@@ -612,4 +628,4 @@ ansible-playbook awaria.yml > /dev/null
 
 
 
-![bg right:45% contain](slajdy_obrazy/s040_4.png)
+![bg right:45% contain](slajdy_obrazy/s041_4.png)

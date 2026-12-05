@@ -524,12 +524,12 @@ handlers:
 ## Kolejność wykonania w playu
 
 ```
-pre_tasks   → handlery powiadomione w pre_tasks
-roles       (dzień 3)
-tasks       → handlery powiadomione w tasks
-post_tasks  → handlery powiadomione w post_tasks
+pre_tasks      → handlery powiadomione w pre_tasks
+roles + tasks  → handlery powiadomione w roles i tasks
+post_tasks     → handlery powiadomione w post_tasks
 ```
 
+- roles (dzień 3) i tasks to jedna sekcja: handlery z ról czekają do końca tasks
 - post\_tasks: test po wdrożeniu widzi aplikację już po restarcie
 - meta: flush\_handlers — wykonaj powiadomione handlery teraz
 - Błąd na hoście = jego handlery się nie wykonają; --force-handlers albo force\_handlers: true
