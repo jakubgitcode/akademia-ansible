@@ -1,5 +1,5 @@
 ---
-# L20, krok 7 — sprawdzenie roli po wdrożeniu w kontenerze (ROZWIĄZANIE).
+# L20, krok 6 — sprawdzenie roli po wdrożeniu w kontenerze (ROZWIĄZANIE).
 - name: Verify
   hosts: all
   gather_facts: false

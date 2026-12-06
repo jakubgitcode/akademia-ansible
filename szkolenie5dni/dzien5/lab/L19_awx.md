@@ -1,6 +1,7 @@
 # L19 — AWX
 
 Część A w bloku 1 (25 min), część B w bloku 2 (35 min), część C w bloku 3 (30 min).
+Obowiązkowe: kroki 1–4 (część A), 5–6 (część B), 7–9 (część C). Potem dodatkowe D1–D3.
 
 **Po co:** dotąd projekt uruchamiałeś z własnej maszyny, z hasłami w plikach w katalogu domowym. W AWX projekt
 pobiera się z gita, hasła są w poświadczeniach (nikt ich nie widzi), wdrożenie to przycisk albo harmonogram,
@@ -51,6 +52,8 @@ Status synchronizacji: zielony.
 Zajrzyj do `projekt/inventories/awx/`: `ansible_host: "{{ lab_adres }}"`, a hasła w `group_vars/all.yml` są zaszyfrowane
 pojedynczo (`!vault |`). AWX importuje je bez hasła i odszyfruje dopiero w zadaniu, poświadczeniem z kroku 2.
 
+**Gotowe, gdy:** projekt ma zielony status synchronizacji, a inventory pokazuje web01–web03.
+
 ## Część B — szablon, ankieta, uprawnienia (blok 2)
 
 ### Krok 5 — Szablon zadania (Resources → Templates → Add job template)
@@ -71,27 +74,13 @@ curl -s http://localhost:8081/ | grep -o 'Wersja: [^<]*'      # 1.1
 
 Odpowiedź z ankiety trafia do zadania jako `-e` — wygrywa ze wszystkimi zmiennymi.
 
-### Krok 7 — Harmonogram (zakładka Schedules szablonu)
-
-Codziennie o 6:00, a w szablonie (albo w osobnym) **Job Type: Check** — co rano raport, czy serwery odbiegają od kodu
-(dryf, dzień 3). Nie musisz czekać do rana: zobacz, jak wygląda lista zaplanowanych uruchomień.
-
-### Krok 8 — Uprawnienia (zakładka Access szablonu)
-
-Dodaj koledze z sąsiedniego stanowiska rolę **Execute** na swoim szablonie. Niech uruchomi Twój szablon —
-i spróbuje go edytować (nie może). Tak wygląda „operator wdraża, nie zmienia”.
-
-### Krok 9 (jeśli zdążysz) — Powiadomienia
-
-Administration → Notifications: typ Webhook albo Email (jeśli prowadzący skonfigurował serwer poczty), podepnij
-do szablonu na „Failure”. Uruchom szablon z ankietą `aplikacja_wersja` = cokolwiek i zepsuj połączenie
-(np. zły `lab_adres` w inventory) — przyjdzie powiadomienie.
+**Gotowe, gdy:** strona pokazuje wersję 1.1 ustawioną z ankiety AWX. Dodatkowe kroki części B (D1–D3) są na końcu.
 
 ## Część C — AWX jako kod (blok 3)
 
 Wszystko, co klikałeś, można opisać playbookiem i trzymać w gicie: przegląd zmian, historia, odtworzenie AWX od zera.
 
-### Krok 10 — Kolekcja awx.awx i token
+### Krok 7 — Kolekcja awx.awx i token
 
 ```bash
 cd ~/dzien5                                          # katalog nad projekt/
@@ -101,11 +90,53 @@ cp awx/moje.yml.przyklad awx/moje.yml
 
 W AWX: kliknij swojego użytkownika → **Tokens** → Add, zakres **Write**. Wpisz token i pozostałe dane w `awx/moje.yml`.
 
-### Krok 11 — Uzupełnij i uruchom
+### Krok 8 — Uzupełnij i uruchom
 
 `awx/awx_jako_kod.yml` tworzy poświadczenia, projekt, inventory ze źródłem — z przyrostkiem `-kod`, żeby nie nadpisać
-obiektów z części A i B. Uzupełnij dwa `TODO`: szablon z ankietą (`awx.awx.job_template`) i uruchomienie
-(`awx.awx.job_launch`). Przykłady: `ANSIBLE_COLLECTIONS_PATH=awx/kolekcje ansible-doc awx.awx.job_template`.
+obiektów z części A i B. Uzupełnij dwa `TODO` na końcu pliku.
+
+TODO 1 — szablon z ankietą. W zadaniu „Szablon zadania z ankietą (survey)” zamień komentarz TODO 1 i `ansible.builtin.debug`
+z `msg` na:
+
+```yaml
+      awx.awx.job_template:
+        name: "{{ uczestnik }}-site-prod-kod"
+        organization: "{{ awx_organizacja }}"
+        job_type: run
+        inventory: "{{ uczestnik }}-prod-kod"
+        project: "{{ uczestnik }}-projekt-kod"
+        playbook: site.yml
+        credentials:
+          - "{{ uczestnik }}-lab-kod"
+          - "{{ uczestnik }}-vault-prod-kod"
+        survey_enabled: true
+        survey_spec:
+          name: Wdrożenie
+          description: Parametry wdrożenia
+          spec:
+            - question_name: Wersja aplikacji
+              variable: aplikacja_wersja
+              type: text
+              default: "1.0"
+              required: true
+```
+
+TODO 2 — uruchomienie. W zadaniu „Uruchom szablon i poczekaj na wynik” zamień komentarz TODO 2 i `ansible.builtin.debug`
+z `msg` na poniższy fragment i odkomentuj
+zadanie „Wynik zadania” (usuń `# ` z trzech linii):
+
+```yaml
+      awx.awx.job_launch:
+        job_template: "{{ uczestnik }}-site-prod-kod"
+        extra_vars:
+          aplikacja_wersja: "1.2"
+        wait: true
+        timeout: 900
+      register: zadanie
+```
+
+Parametry to te same pola, które w części B klikałeś w formularzu. Opis wszystkich:
+`ANSIBLE_COLLECTIONS_PATH=awx/kolekcje ansible-doc awx.awx.job_template`.
 
 ```bash
 ANSIBLE_COLLECTIONS_PATH=awx/kolekcje ansible-playbook awx/awx_jako_kod.yml
@@ -114,9 +145,31 @@ curl -s http://localhost:8081/ | grep -o 'Wersja: [^<]*'      # 1.2 — ustawion
 
 Uruchom drugi raz: `changed=0` także dla obiektów AWX (poza uruchomieniem zadania).
 
-### Krok 12 — Wróć do wersji z kodu
+### Krok 9 — Wróć do wersji z kodu
 
 Launch szablonu `kursant01-site-prod` z ankietą `1.0` (albo `ansible-playbook -i inventories/prod site.yml`).
+
+**Gotowe, gdy:** w AWX są obiekty z przyrostkiem `-kod`, drugie uruchomienie nie zmienia obiektów, strona pokazuje 1.0.
+
+---
+
+## Dodatkowe
+
+### D1 — Harmonogram (zakładka Schedules szablonu)
+
+Codziennie o 6:00, a w szablonie (albo w osobnym) **Job Type: Check** — co rano raport, czy serwery odbiegają od kodu
+(dryf, dzień 3). Nie musisz czekać do rana: zobacz, jak wygląda lista zaplanowanych uruchomień.
+
+### D2 — Uprawnienia (zakładka Access szablonu)
+
+Dodaj koledze z sąsiedniego stanowiska rolę **Execute** na swoim szablonie. Niech uruchomi Twój szablon —
+i spróbuje go edytować (nie może). Tak wygląda „operator wdraża, nie zmienia”.
+
+### D3 — Powiadomienia
+
+Administration → Notifications: typ Webhook albo Email (jeśli prowadzący skonfigurował serwer poczty), podepnij
+do szablonu na „Failure”. Uruchom szablon z ankietą `aplikacja_wersja` = cokolwiek i zepsuj połączenie
+(np. zły `lab_adres` w inventory) — przyjdzie powiadomienie.
 
 ## Execution environments (omówienie)
 
@@ -127,7 +180,7 @@ w tym samym EE przez `ansible-navigator run site.yml --eei <obraz>` — dokładn
 ## Sprawdzenie
 - Dlaczego w inventory dla AWX hasła są zaszyfrowane pojedynczo, a nie całym plikiem?
 - Kto zna hasło vault prod, gdy projekt działa w AWX?
-- Czym różni się uprawnienie Execute od Admin na szablonie?
 - Co zyskujesz, trzymając konfigurację AWX w gicie (`awx.awx`)?
+- (dodatkowe) Czym różni się uprawnienie Execute od Admin na szablonie?
 
 Rozwiązanie: `odpowiedz/awx_jako_kod.yml`.

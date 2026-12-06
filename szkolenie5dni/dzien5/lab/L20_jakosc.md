@@ -1,6 +1,7 @@
 # L20 — Jakość: ansible-lint, Molecule, test w CI
 
 Część A w bloku 4 (35 min), część B w bloku 5 (35 min).
+Obowiązkowe: kroki 1–3 (część A) i 4–7 (część B). Potem dodatkowe D1–D3.
 
 ```bash
 cd ~/dzien5
@@ -41,7 +42,73 @@ diff /tmp/przed.yml jakosc/stary_playbook.yml
 `true`, wielkie litery w nazwach. Przejrzyj zmiany: `mode: "644"` i `update_cache: "yes"` jako napisy — działają,
 ale czy tak byś to zapisał?
 
-### Krok 4 — Poprawki ręczne
+**Gotowe, gdy:** wiesz, które uwagi poprawił `--fix`, a które zostały. Te, które zostały, poprawiasz w D1.
+
+## Część B — Molecule: test roli w kontenerze (blok 5)
+
+### Krok 4 — Scenariusz
+
+```bash
+cd projekt/roles/aplikacja
+ls molecule/default
+```
+
+- `molecule.yml` — kontener z Ubuntu 24.04 i systemd (obraz przygotowany do testów ról), sterownik Docker;
+- `converge.yml` — wdraża rolę z wartościami domyślnymi;
+- `verify.yml` — sprawdza wynik.
+
+### Krok 5 — Pierwsze uruchomienie
+
+```bash
+molecule create && molecule converge          # kontener + rola (pierwszy raz 2–3 minuty)
+molecule login                                # jesteś w kontenerze: curl -s localhost/health; exit
+molecule idempotence                          # drugie uruchomienie roli: musi dać changed=0
+```
+
+### Krok 6 — Sprawdzenia
+
+W `molecule/default/verify.yml` zamień dwa komentarze `TODO` na zadania poniżej: strona główna z nazwą aplikacji
+i `config.cfg` z uprawnieniami `0640` i grupą `www-data` (zabezpieczenie z dnia 4 — test pilnuje, żeby nikt go nie cofnął).
+
+```yaml
+    - name: Strona główna pokazuje nazwę aplikacji
+      ansible.builtin.uri:
+        url: http://localhost/
+        return_content: true
+      register: aplikacja_strona
+      failed_when: "'Nasza aplikacja' not in aplikacja_strona.content"
+
+    - name: Odczytaj uprawnienia config.cfg
+      ansible.builtin.stat:
+        path: /var/www/naszaaplikacja/config.cfg
+      register: aplikacja_plik
+
+    - name: Konfiguracja z hasłem nie jest dostępna dla wszystkich
+      ansible.builtin.assert:
+        that:
+          - aplikacja_plik.stat.mode == '0640'
+          - aplikacja_plik.stat.gr_name == 'www-data'
+        fail_msg: "config.cfg ma uprawnienia {{ aplikacja_plik.stat.mode }}, grupa {{ aplikacja_plik.stat.gr_name }}"
+```
+
+```bash
+molecule verify
+```
+
+### Krok 7 — Cały cykl
+
+```bash
+molecule test        # destroy → create → converge → idempotence → verify → destroy
+cd ../../..
+```
+
+**Gotowe, gdy:** `molecule test` kończy się bez błędów, z krokami `idempotence` i `verify`.
+
+---
+
+## Dodatkowe
+
+### D1 — Poprawki ręczne w starym playbooku
 
 Zostało kilka uwag, których narzędzie nie poprawi, bo wymagają decyzji:
 
@@ -58,46 +125,12 @@ Popraw, aż `ansible-lint` pokaże `profile was 'production'`. Rozwiązanie: `od
 > Gdy reguła nie pasuje do sytuacji: `# noqa: nazwa-reguły` przy zadaniu z komentarzem dlaczego — tak jak
 > `run-once[task]` w `site.yml` z dnia 3.
 
-## Część B — Molecule: test roli w kontenerze (blok 5)
+### D2 — Test wychwytuje błąd
 
-### Krok 5 — Scenariusz
+Zepsuj coś w roli (np. `mode: '0644'` przy `config.cfg` w `roles/aplikacja/tasks/main.yml`) i uruchom `molecule test`
+w `projekt/roles/aplikacja` — test to wychwyci. Przywróć.
 
-```bash
-cd projekt/roles/aplikacja
-ls molecule/default
-```
-
-- `molecule.yml` — kontener z Ubuntu 24.04 i systemd (obraz przygotowany do testów ról), sterownik Docker;
-- `converge.yml` — wdraża rolę z wartościami domyślnymi;
-- `verify.yml` — sprawdza wynik.
-
-### Krok 6 — Pierwsze uruchomienie
-
-```bash
-molecule create && molecule converge          # kontener + rola (pierwszy raz 2–3 minuty)
-molecule login                                # jesteś w kontenerze: curl -s localhost/health; exit
-molecule idempotence                          # drugie uruchomienie roli: musi dać changed=0
-```
-
-### Krok 7 — Sprawdzenia
-
-Uzupełnij dwa `TODO` w `molecule/default/verify.yml`: strona główna z nazwą aplikacji; `config.cfg` z uprawnieniami
-`0640` i grupą `www-data` (zabezpieczenie z dnia 4 — test pilnuje, żeby nikt go nie cofnął).
-
-```bash
-molecule verify
-```
-
-### Krok 8 — Cały cykl
-
-```bash
-molecule test        # destroy → create → converge → idempotence → verify → destroy
-cd ../../..
-```
-
-Zepsuj coś w roli (np. `mode: '0644'` przy `config.cfg`) i uruchom `molecule test` — test to wychwyci. Przywróć.
-
-### Krok 9 — Test w CI (do przeczytania)
+### D3 — Test w CI (do przeczytania)
 
 `jakosc/ci.PRZYKLAD.yml`: przy każdej zmianie w repozytorium GitHub Actions uruchamia `ansible-lint` i `molecule test`.
 Tak testujemy laby tego szkolenia: każda zmiana i co tydzień nowa wersja Ansible przechodzi wszystkie dni krok po kroku.
@@ -106,6 +139,6 @@ Tak testujemy laby tego szkolenia: każda zmiana i co tydzień nowa wersja Ansib
 - Co poprawia `--fix`, a czego nie poprawi nigdy?
 - Co sprawdza krok `idempotence` w Molecule?
 - Czym test w Molecule różni się od uruchomienia roli na web02?
-- Co powinno blokować scalenie zmiany: lint, Molecule, oba?
+- (dodatkowe) Co powinno blokować scalenie zmiany: lint, Molecule, oba?
 
 Rozwiązania: `odpowiedz/stary_playbook.yml`, `odpowiedz/molecule/verify.yml`.

@@ -98,7 +98,9 @@ kto może wdrożyć prod              → RBAC (Execute)
 
 ## Lab L19 — część A
 
-**25 minut · L19\_awx.md, kroki 1–4**
+**25 minut · L19\_awx.md, część A**
+
+**Obowiązkowe (25 min): kroki 1–4**
 
 - adres Twojej maszyny widziany z AWX
 - poświadczenia: Machine i Vault (prod)
@@ -136,12 +138,14 @@ kto może wdrożyć prod              → RBAC (Execute)
 
 ## Lab L19 — część B
 
-**35 minut · L19\_awx.md, kroki 5–9**
+**35 minut · L19\_awx.md, część B**
+
+**Obowiązkowe (20 min): kroki 5–6**
 
 - szablon site.yml na prod: changed=0
 - ankieta: wersja aplikacji 1.1 → curl localhost:8081
-- harmonogram w trybie Check
-- Execute dla sąsiada: uruchomi, nie zmieni
+
+Dodatkowe: harmonogram w trybie Check; Execute dla sąsiada; powiadomienia
 
 ---
 
@@ -183,10 +187,12 @@ ansible-navigator run site.yml --eei moj-ee:1.0
 
 ## Lab L19 — część C
 
-**30 minut · L19\_awx.md, kroki 10–12**
+**30 minut · L19\_awx.md, część C**
+
+**Obowiązkowe (25 min): kroki 7–9**
 
 - awx.awx z requirements.yml; token z zakresem Write
-- TODO: job\_template z ankietą i job\_launch
+- TODO: job\_template z ankietą i job\_launch (gotowe fragmenty)
 
 **Gotowe, gdy: zadanie z kodu ustawia wersję 1.2, drugie uruchomienie changed=0**
 
@@ -226,12 +232,14 @@ ansible-lint -L                    # lista reguł
 
 ## Lab L20 — część A
 
-**35 minut · L20\_jakosc.md, kroki 1–4**
+**35 minut · L20\_jakosc.md, część A**
+
+**Obowiązkowe (20 min): kroki 1–3**
 
 - projekt: production bez uwag
-- stary playbook: ok. 20 uwag → --fix → ręcznie
+- stary playbook: ok. 20 uwag → --fix
 
-**Gotowe, gdy: stary playbook przechodzi profil production**
+Dodatkowe: poprawki ręczne, aż stary playbook przejdzie profil production
 
 ---
 
@@ -264,16 +272,20 @@ Przykład do skopiowania: jakosc/ci.PRZYKLAD.yml.
 
 ## Lab L20 — część B
 
-**35 minut · L20\_jakosc.md, kroki 5–9**
+**35 minut · L20\_jakosc.md, część B**
+
+**Obowiązkowe (25 min): kroki 4–7**
 
 ```
 molecule converge, login, idempotence
 ```
 
-- verify.yml: strona i uprawnienia config.cfg
+- verify.yml: strona i uprawnienia config.cfg (gotowy fragment)
 ```
-molecule test; zepsuj rolę i zobacz, że test to wychwyci
+molecule test
 ```
+
+Dodatkowe: zepsuj rolę i zobacz, że test to wychwyci; test w CI
 
 ---
 
@@ -335,8 +347,12 @@ Najpierw zmierz (profile\_tasks), potem zmieniaj.
 
 **35 minut · L21\_przyspieszanie.md**
 
+**Obowiązkowe (25 min): część A, kroki 1–3**
+
 - ciekawostki.yml: lookup, query, delegate\_to, async
-- pomiar: pipelining, forks, pamięć faktów, mitogen
+- pomiar: profile\_tasks, pipelining, forks
+
+Dodatkowe: pamięć podręczna faktów, mitogen
 
 **Zapisz czasy — porównamy na tablicy**
 

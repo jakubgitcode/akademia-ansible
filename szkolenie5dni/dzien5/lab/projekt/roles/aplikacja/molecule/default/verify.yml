@@ -1,5 +1,5 @@
 ---
-# L20, krok 7 — co sprawdzić po wdrożeniu roli w kontenerze. Uzupełnij TODO.
+# L20, krok 6 — co sprawdzić po wdrożeniu roli w kontenerze. Uzupełnij TODO.
 - name: Verify
   hosts: all
   gather_facts: false

@@ -3,16 +3,19 @@
 Projekt z dnia 4 (`projekt/`) trafia do AWX, dostaje kontrolę jakości (ansible-lint, Molecule) i przyspieszamy go.
 Na koniec pokaz Windows i — dla chętnych — własny moduł.
 
-| Lab | Kiedy | Temat | Czas |
-|---|---|---|---|
-| [L19, część A](L19_awx.md) | blok 1 | AWX: poświadczenia, projekt z gita, inventory | 25 min |
-| [L19, część B](L19_awx.md#część-b--szablon-ankieta-uprawnienia-blok-2) | blok 2 | szablon zadania, ankieta, harmonogram, uprawnienia | 35 min |
-| [L19, część C](L19_awx.md#część-c--awx-jako-kod-blok-3) | blok 3 | AWX jako kod: kolekcja `awx.awx` | 30 min |
-| [Instalacja AWX](awx/INSTALACJA.md) | blok 3, pokaz | k3s, AWX Operator, AWX 24.6.1 | 10 min |
-| [L20](L20_jakosc.md) | bloki 4 i 5 | ansible-lint (`--fix`), Molecule, test w CI | 35 + 35 min |
-| [L21](L21_przyspieszanie.md) | blok 6 | lookupy, delegacja, `async`; przyspieszanie | 35 min |
-| L1, część B: `~/dzien1/L1_srodowisko.md` (w repozytorium `dzien1/lab/`) | blok 7, w `~/dzien1` | `ansible.cfg`, przypięta wersja, `source_me.sh` | 7 min |
-| [L22 (opcja)](L22_modul.md) | w domu | własny moduł | 10 min |
+Każdy lab ma **część obowiązkową** — proste kroki z gotowymi fragmentami kodu, na które wystarcza czas bloku —
+i **dodatkowe** kroki D1, D2, … dla tych, którzy skończą wcześniej.
+
+| Lab | Kiedy | Temat | Obowiązkowe | Czas bloku |
+|---|---|---|---|---|
+| [L19, część A](L19_awx.md) | blok 1 | AWX: poświadczenia, projekt z gita, inventory | kroki 1–4 | 25 min |
+| [L19, część B](L19_awx.md#część-b--szablon-ankieta-uprawnienia-blok-2) | blok 2 | szablon zadania, ankieta; dodatkowe: harmonogram, uprawnienia, powiadomienia | kroki 5–6 | 35 min |
+| [L19, część C](L19_awx.md#część-c--awx-jako-kod-blok-3) | blok 3 | AWX jako kod: kolekcja `awx.awx` | kroki 7–9 | 30 min |
+| [Instalacja AWX](awx/INSTALACJA.md) | blok 3, pokaz | k3s, AWX Operator, AWX 24.6.1 | pokaz | 10 min |
+| [L20](L20_jakosc.md) | bloki 4 i 5 | ansible-lint (`--fix`), Molecule; dodatkowe: poprawki ręczne, test w CI | kroki 1–7 | 35 + 35 min |
+| [L21](L21_przyspieszanie.md) | blok 6 | lookupy, delegacja, `async`; przyspieszanie; dodatkowe: pamięć faktów, mitogen | część A, kroki 1–3 | 35 min |
+| L1, część B: `~/dzien1/L1_srodowisko.md` (w repozytorium `dzien1/lab/`) | blok 7, w `~/dzien1` | `ansible.cfg`, przypięta wersja, `source_me.sh` | cała | 7 min |
+| [L22](L22_modul.md) | w domu | własny moduł | — (cały dodatkowy) | 10 min |
 
 ## Środowisko
 

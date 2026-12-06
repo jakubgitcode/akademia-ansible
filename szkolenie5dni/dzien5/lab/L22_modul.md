@@ -1,5 +1,7 @@
 # L22 (opcja) — Własny moduł (blok 7 albo w domu, 10 min)
 
+Cały lab jest dodatkowy — dla chętnych w bloku 7 albo w domu.
+
 Gdy żaden moduł nie robi tego, czego potrzebujesz, a `command` z parsowaniem wyniku robi się nieczytelny —
 piszesz moduł w Pythonie. Najprościej: plik w katalogu `library/` obok playbooka.
 
