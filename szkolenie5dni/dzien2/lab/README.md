@@ -3,15 +3,20 @@
 Wszystkie laby dnia 2 robisz w tym katalogu. Inventory (`inventory/hosts.yml`) i `ansible.cfg` są gotowe,
 więc polecenia piszesz bez `-i inventory/hosts.yml`.
 
-| Lab | Kiedy | Temat | Czas |
-|---|---|---|---|
-| [L6, część 0](L6_0_konfiguracja.md) | blok 1 | skąd Ansible bierze ustawienia: `ansible.cfg`, `ANSIBLE_*`, opcje, zmienne, `-e` | 7 min |
-| [L6, część A](L6_administracja.md) | blok 1 | pakiety, aktualizacja, usługa | 20 min |
-| [L6, część B](L6_administracja.md#część-b--pliki-konfiguracyjne-blok-2) | blok 2 | `template`, `copy`, `lineinfile`, `blockinfile`, `fetch` | 30 min |
-| [L7](L7_warunki_petle.md) | blok 3 | warunki, pętle, `register`, `set_fact`, zmienne per środowisko | 30 min |
-| [L8](L8_wdrozenie.md) | bloki 4 i 5 | wdrożenie aplikacji jednym playbookiem | 35 + 35 min |
-| [L9](L9_handlery.md) | blok 6 | handlery, `wait_for`, `pre_tasks` i `post_tasks` | 30 min |
-| [L10](L10_tagi.md) | blok 7 | tagi; playbook z asystentem AI i jego sprawdzenie | 20 min |
+Każdy lab ma **część obowiązkową**: kilka kroków z gotowymi fragmentami kodu i krótkim wyjaśnieniem
+(ok. połowa czasu bloku). Potem **dodatkowe** (D1, D2, …) w normalnej trudności: rób je, gdy skończysz
+obowiązkowe; czego nie zdążysz, zrób w domu albo pomiń. Przy każdym `TODO` w playbooku jest napisane, który to krok.
+
+| Lab | Kiedy | Temat | Obowiązkowe | Czas bloku |
+|---|---|---|---|---|
+| [L6, część 0](L6_0_konfiguracja.md) | blok 1 | skąd Ansible bierze ustawienia: `ansible.cfg`, `ANSIBLE_*`, opcje, zmienne, `-e` | kroki 1–3 (5 min) | 7 min |
+| [L6, część A](L6_administracja.md) | blok 1 | pakiety i usługa | kroki 1–3 (15 min) | 20 min |
+| [L6, część B](L6_administracja.md#część-b--pliki-konfiguracyjne-blok-2) | blok 2 | `template`, `lineinfile`; dodatkowe: `blockinfile`, `fetch` | kroki 4–5 (15 min) | 30 min |
+| [L7](L7_warunki_petle.md) | blok 3 | zmienne per środowisko, `loop`, `when`; dodatkowe: `register`, `set_fact` | kroki 1–4 (15 min) | 30 min |
+| [L8, część 1](L8_wdrozenie.md) | blok 4 | wdrożenie aplikacji: pakiety, kod, virtualenv | kroki 1–6 | 35 min |
+| [L8, część 2](L8_wdrozenie.md#część-2--konfiguracja-i-uruchomienie-blok-5) | blok 5 | konfiguracja z szablonów, uruchomienie | kroki 7–9 (20 min) | 35 min |
+| [L9](L9_handlery.md) | blok 6 | handlery; dodatkowe: `wait_for`, `pre_tasks` i `post_tasks` | kroki 1–2 (15 min) | 30 min |
+| [L10](L10_tagi.md) | blok 7 | tagi; dodatkowe: `never`, playbook z asystentem AI | kroki 1–2 (10 min) | 20 min |
 
 ## Środowisko
 

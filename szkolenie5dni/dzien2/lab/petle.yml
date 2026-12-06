@@ -1,13 +1,11 @@
 ---
-# L7, krok 2 — pętle
+# L7 — pętle (krok 2 obowiązkowy, D1–D2 dodatkowe)
 # Uruchomienie:
-#   ansible-playbook petle.yml --syntax-check
-#   ansible-playbook petle.yml --check
 #   ansible-playbook petle.yml
 #
 # Uzupełnij miejsca oznaczone # TODO.
 # Playbook działa od razu: zadania z TODO mają zastępczy debug. Uzupełniaj po jednym zadaniu
-# i uruchamiaj po każdej zmianie. Dokumentacja modułu: ansible-doc ansible.builtin.apt (EXAMPLES na końcu).
+# i uruchamiaj po każdej zmianie. Dokumentacja modułu: ansible-doc ansible.builtin.file (EXAMPLES na końcu).
 # Dane (listy) są w inventory/group_vars/all.yml — najpierw je obejrzyj.
 
 - name: Pętle w praktyce
@@ -17,7 +15,7 @@
   tasks:
 
     - name: Utwórz strukturę katalogów aplikacji
-      # TODO: moduł ansible.builtin.file
+      # TODO (krok 2, obowiązkowe): moduł ansible.builtin.file — gotowe zadanie w instrukcji
       #       path: "{{ app_katalog }}/{{ item }}"
       #       state: directory, mode: '0755'
       #       pętla (loop) po liście katalogi_aplikacji
@@ -25,7 +23,7 @@
         msg: "TODO: uzupełnij zadanie „Utwórz strukturę katalogów aplikacji”"
 
     - name: Utwórz użytkowników aplikacji (tylko aktywnych)
-      # TODO: moduł ansible.builtin.user
+      # TODO (D1, dodatkowe): moduł ansible.builtin.user
       #       name, comment, shell — z pól elementu pętli (item.name, item.comment, item.shell)
       #       state: present
       #       pętla po uzytkownicy_aplikacji
@@ -45,7 +43,7 @@
         - cache.conf
 
     - name: Zgłoś brakujące pliki
-      # TODO: moduł ansible.builtin.debug
+      # TODO (D2, dodatkowe): moduł ansible.builtin.debug
       #       msg: "BRAK pliku: {{ item.item }}"   ← item.item: element pierwotnej pętli
       #       pętla po konfigi.results
       #       warunek: plik NIE istnieje (item.stat.exists)

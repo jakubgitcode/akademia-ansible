@@ -1,11 +1,11 @@
 ---
-# L7, krok 3 — warunki, register, set_fact
+# L7 — warunki, register, set_fact (krok 3 obowiązkowy, D3–D4 dodatkowe)
 # Uruchomienie:
 #   ansible-playbook warunki.yml
 #
 # Uzupełnij miejsca oznaczone # TODO.
 # Playbook działa od razu: zadania z TODO mają zastępczy debug. Uzupełniaj po jednym zadaniu
-# i uruchamiaj po każdej zmianie. Dokumentacja modułu: ansible-doc ansible.builtin.apt (EXAMPLES na końcu).
+# i uruchamiaj po każdej zmianie. Dokumentacja modułu: ansible-doc ansible.builtin.copy (EXAMPLES na końcu).
 # Po uruchomieniu porównaj: które zadania są „skipping” na web01 (dev), a które na web02 (prod) — i dlaczego?
 
 - name: Warunki w praktyce
@@ -31,21 +31,21 @@
         mode: '0755'
 
     - name: Zainstaluj ncdu (tylko rodzina Debian)
-      # TODO: moduł ansible.builtin.apt (name: ncdu, state: present,
+      # TODO (D3, dodatkowe): moduł ansible.builtin.apt (name: ncdu, state: present,
       #       update_cache: true, cache_valid_time: 3600)
       #       warunek: rodzina systemu (fakt ansible_facts.os_family) == "Debian"
       ansible.builtin.debug:      # zastępczy — zamień na moduł z TODO
         msg: "TODO: uzupełnij zadanie „Zainstaluj ncdu (tylko rodzina Debian)”"
 
     - name: Komunikat trybu debug
-      # TODO: moduł ansible.builtin.debug
+      # TODO (D3, dodatkowe): moduł ansible.builtin.debug
       #       msg: "UWAGA: {{ inventory_hostname }} działa w trybie DEBUG"
       #       warunek: app_debug jest prawdą (pamiętaj o | default(false) | bool)
       ansible.builtin.debug:      # zastępczy — zamień na moduł z TODO
         msg: "TODO: uzupełnij zadanie „Komunikat trybu debug”"
 
     - name: Oznacz serwer produkcyjny
-      # TODO: moduł ansible.builtin.copy
+      # TODO (krok 3, obowiązkowe): moduł ansible.builtin.copy
       #       content: "Serwer produkcyjny — zmiany tylko przez Ansible!\n"
       #       dest: "{{ app_katalog }}/PRODUKCJA", mode: '0644'
       #       warunek: host należy do grupy prod
@@ -54,7 +54,7 @@
         msg: "TODO: uzupełnij zadanie „Oznacz serwer produkcyjny”"
 
     - name: Ostrzeżenie — produkcja z małą ilością RAM
-      # TODO: moduł ansible.builtin.debug
+      # TODO (D3, dodatkowe): moduł ansible.builtin.debug
       #       msg: "UWAGA: produkcyjny {{ inventory_hostname }} ma tylko {{ ansible_facts.memtotal_mb }} MB RAM"
       #       warunek jako LISTA (działa jak „i”):
       #         - host w grupie prod
@@ -69,7 +69,7 @@
       changed_when: false
 
     - name: Wylicz własne zmienne hosta
-      # TODO: moduł ansible.builtin.set_fact
+      # TODO (D4, dodatkowe): moduł ansible.builtin.set_fact
       #       python_na_hoscie: "{{ python_wersja.stdout.split()[1] }}"
       #       klasa_serwera: "{{ 'duży' if ansible_facts.memtotal_mb >= 4096 else 'mały' }}"
       ansible.builtin.debug:      # zastępczy — zamień na moduł z TODO

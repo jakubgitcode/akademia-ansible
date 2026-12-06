@@ -7,6 +7,7 @@
 # Zadania idą w kolejności kroków z instrukcji dewelopera: naszaaplikacja/README.md.
 # Uzupełniaj TODO po kolei i uruchamiaj playbook po każdym kroku. Zadania, do których jeszcze nie doszedłeś,
 # tylko wypisują „TODO — krok N” (moduł debug), więc playbook działa od początku.
+# Obowiązkowe: kroki 2–8 (L8_wdrozenie.md). Dodatkowe: D2 (port nasłuchu) — bez niego aplikacja działa na porcie 80.
 
 - name: Wdrożenie naszaaplikacja
   hosts: webservers
@@ -54,7 +55,7 @@
         msg: "TODO — krok 4"
 
     - name: Utwórz virtualenv i zainstaluj zależności
-      # TODO (krok 5): zamień poniższy debug na moduł ansible.builtin.pip
+      # TODO (krok 5): zamień poniższy debug na moduł ansible.builtin.pip — gotowe zadanie w instrukcji
       #       requirements: "{{ aplikacja_katalog }}/requirements.txt"
       #       virtualenv: "{{ aplikacja_katalog }}/venv"
       #       virtualenv_command: python3 -m venv
@@ -64,41 +65,41 @@
     # ---------- część 2 (blok 5) ----------
 
     - name: Wgraj konfigurację aplikacji
-      # TODO (krok 7): zamień poniższy debug na moduł ansible.builtin.template
-      #       src: templates/config.cfg.j2        (zrobisz go z naszaaplikacja/config.cfg.example)
+      # TODO (krok 7): zamień poniższy debug na moduł ansible.builtin.template — gotowe zadanie w instrukcji
+      #       src: templates/config.cfg.j2        (krok 7: skopiuj z templates/odpowiedz/; D1: zrób sam z przykładu)
       #       dest: "{{ aplikacja_katalog }}/config.cfg", mode: '0644'
       ansible.builtin.debug:
         msg: "TODO — krok 7"
 
     - name: Wgraj punkt wejścia WSGI
-      # TODO (krok 8): zamień poniższy debug na moduł ansible.builtin.template
+      # TODO (krok 7): zamień poniższy debug na moduł ansible.builtin.template
       #       src: templates/naszaaplikacja.wsgi.j2
       #       dest: "{{ aplikacja_katalog }}/naszaaplikacja.wsgi", mode: '0644'
       ansible.builtin.debug:
-        msg: "TODO — krok 8"
+        msg: "TODO — krok 7"
 
     - name: Wgraj VirtualHost aplikacji
-      # TODO (krok 8): zamień poniższy debug na moduł ansible.builtin.template
+      # TODO (krok 7): zamień poniższy debug na moduł ansible.builtin.template
       #       src: templates/naszaaplikacja.conf.j2
       #       dest: /etc/apache2/sites-available/naszaaplikacja.conf, mode: '0644'
       ansible.builtin.debug:
-        msg: "TODO — krok 8"
+        msg: "TODO — krok 7"
 
     - name: Ustaw port nasłuchu Apache
-      # TODO (krok 9): zamień poniższy debug na moduł ansible.builtin.lineinfile
+      # TODO (D2, dodatkowe): zamień poniższy debug na moduł ansible.builtin.lineinfile
       #       path: /etc/apache2/ports.conf
       #       regexp: '^Listen '
       #       line: "Listen {{ aplikacja_port }}"
       ansible.builtin.debug:
-        msg: "TODO — krok 9"
+        msg: "TODO — D2 (dodatkowe)"
 
     - name: Włącz VirtualHost aplikacji
-      # TODO (krok 10): zamień poniższy debug na moduł ansible.builtin.command
+      # TODO (krok 8): zamień poniższy debug na moduł ansible.builtin.command
       #       (a2ensite nie ma modułu w ansible.builtin)
       #       polecenie: a2ensite naszaaplikacja
       #       args: creates: /etc/apache2/sites-enabled/naszaaplikacja.conf   (wtedy drugi raz się nie wykona)
       ansible.builtin.debug:
-        msg: "TODO — krok 10"
+        msg: "TODO — krok 8"
 
     # GOTOWE — to samo w drugą stronę: removes pomija zadanie, gdy pliku już nie ma
     - name: Wyłącz domyślną stronę Apache
@@ -107,7 +108,7 @@
         removes: /etc/apache2/sites-enabled/000-default.conf
 
     - name: Zrestartuj Apache
-      # TODO (krok 10): zamień poniższy debug na moduł ansible.builtin.service
+      # TODO (krok 8): zamień poniższy debug na moduł ansible.builtin.service
       #       name: apache2, state: restarted, enabled: true
       ansible.builtin.debug:
-        msg: "TODO — krok 10"
+        msg: "TODO — krok 8"

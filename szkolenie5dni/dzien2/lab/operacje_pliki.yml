@@ -1,12 +1,11 @@
 ---
 # L6, część B — pliki konfiguracyjne: template, copy, lineinfile, blockinfile, fetch
 # Uruchomienie:
-#   ansible-playbook operacje_pliki.yml --check --diff
 #   ansible-playbook operacje_pliki.yml
 #
-# Uzupełnij miejsca oznaczone # TODO
+# Uzupełnij miejsca oznaczone # TODO: obowiązkowy krok 4 (L6_administracja.md), potem dodatkowe D4–D5.
 # Playbook działa od razu: zadania z TODO mają zastępczy debug. Uzupełniaj po jednym zadaniu
-# i uruchamiaj po każdej zmianie. Dokumentacja modułu: ansible-doc ansible.builtin.apt (EXAMPLES na końcu).
+# i uruchamiaj po każdej zmianie. Dokumentacja modułu: ansible-doc ansible.builtin.lineinfile (EXAMPLES na końcu).
 
 - name: Standard firmowy — pliki konfiguracyjne
   hosts: webservers
@@ -48,7 +47,7 @@
         force: false
 
     - name: Włącz logowanie debug
-      # TODO: moduł ansible.builtin.lineinfile
+      # TODO (krok 4, obowiązkowe): moduł ansible.builtin.lineinfile — gotowe zadanie w instrukcji
       #       plik: "{{ plik_konfiguracji }}"
       #       znajdź linię zaczynającą się od log_level=   (regexp: '^log_level=')
       #       zamień ją na: log_level=debug
@@ -56,7 +55,7 @@
         msg: "TODO: uzupełnij zadanie „Włącz logowanie debug”"
 
     - name: Dopisz sekcję monitoringu
-      # TODO: moduł ansible.builtin.blockinfile
+      # TODO (D4, dodatkowe): moduł ansible.builtin.blockinfile
       #       plik: "{{ plik_konfiguracji }}"
       #       marker: "# {mark} ANSIBLE MANAGED — monitoring"
       #       block (dwie linie):
@@ -66,7 +65,7 @@
         msg: "TODO: uzupełnij zadanie „Dopisz sekcję monitoringu”"
 
     - name: Pobierz gotową konfigurację z hostów
-      # TODO: moduł ansible.builtin.fetch
+      # TODO (D5, dodatkowe): moduł ansible.builtin.fetch
       #       src: "{{ plik_konfiguracji }}"
       #       dest: pobrane/      (katalog na control node)
       ansible.builtin.debug:      # zastępczy — zamień na moduł z TODO

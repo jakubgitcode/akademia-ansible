@@ -1,5 +1,5 @@
 ---
-# TODO (L7, krok 1): uzupełnij zmienne środowiska PRODUKCYJNEGO (na wzór dev.yml):
+# TODO (L7, krok 1, obowiązkowe): uzupełnij zmienne środowiska PRODUKCYJNEGO (na wzór dev.yml):
 #
 #   srodowisko:     prod
 #   app_log_level:  warning

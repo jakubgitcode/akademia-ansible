@@ -1,26 +1,14 @@
 # L6 — Typowe operacje administracyjne
 
-Część A robisz w bloku 1 (25 min), część B w bloku 2 (30 min).
+Część A robisz w bloku 1 (25 min): obowiązkowe kroki 1–3 (ok. 15 minut), potem dodatkowe D1–D3.
+Część B w bloku 2 (30 min): obowiązkowe kroki 4–5 (ok. 15 minut), potem dodatkowe D4–D5.
 
-**Scenariusz:** firma ma standard serwera: zestaw narzędzi, aktualne pakiety, działający `cron`, firmowy MOTD
-i konfigurację aplikacji. Doprowadź oba hosty do tego standardu.
+**Scenariusz:** firma ma standard serwera: zestaw narzędzi, działający `cron`, firmowy MOTD i konfigurację aplikacji.
+Doprowadź oba hosty do tego standardu.
 
-## Część A — pakiety i usługi (blok 1)
-
-### Krok 1 — Uzupełnij `operacje_pakiety.yml`
-
-Uzupełnij miejsca `# TODO`:
-
-1. Instalacja narzędzi `htop`, `vim`, `curl`, `tree`: moduł `ansible.builtin.apt`, lista w `name`,
-   `update_cache` z `cache_valid_time`.
-2. Usunięcie `nano` z konfiguracją: `state: absent`, `purge`, `autoremove`.
-3. Bezpieczna aktualizacja systemu: `upgrade: safe`.
-4. Pakiet `cron` i usługa `cron`: moduł `ansible.builtin.service`, `state: started`, `enabled: true`.
-
-Dwa ostatnie zadania (`stat`, `register`, `when`) są gotowe: przeczytaj je, wrócimy do nich w L7.
-
-Playbook działa od razu: zadania z `TODO` mają zastępczy `debug`. Uruchom go raz przed zmianami, potem uzupełniaj
-po jednym zadaniu (zastępczy `debug` usuń) i uruchamiaj po każdej zmianie — tak samo we wszystkich labach dnia 2.
+Playbooki działają od razu: zadania z `TODO` mają zastępczy `debug`. Zamieniasz go na właściwy moduł i uruchamiasz
+playbook po każdej zmianie — tak samo we wszystkich labach dnia 2. Przy każdym `TODO` jest napisane, czy jest
+obowiązkowe, czy dodatkowe.
 
 > **Gdzie szukać**
 > - `ansible-doc ansible.builtin.apt` — parametry modułu; na końcu **EXAMPLES** z gotowymi zadaniami
@@ -28,40 +16,60 @@ po jednym zadaniu (zastępczy `debug` usuń) i uruchamiaj po każdej zmianie —
 > - W przeglądarce: https://docs.ansible.com/ansible/latest/collections/ansible/builtin/apt_module.html
 >   (w adresie zamień `apt` na nazwę innego modułu: `service`, `lineinfile`, `blockinfile`, `fetch`…).
 >
-> **Podpowiedzi**
-> - Lista pakietów w `name`: `name: [htop, vim, curl, tree]` albo lista YAML z myślnikami pod `name:`.
-> - Parametry tak/nie (`update_cache`, `purge`, `autoremove`, `enabled`) zapisuj jako `true` / `false`.
->
 > **Co sprawdzić, gdy coś nie działa**
 > - `conflicting action statements: ansible.builtin.apt, ansible.builtin.debug` — moduł jest już wpisany,
 >   ale w zadaniu został zastępczy `debug`; usuń go (z jego `msg`).
 > - `no module/action detected in task` — w zadaniu jest tylko `name:` i komentarze, brakuje modułu.
 > - `Unsupported parameters for (ansible.builtin.apt) module: …` — literówka w nazwie parametru albo parametr
 >   wcięty nie tam, gdzie trzeba (parametry modułu o 2 spacje głębiej niż nazwa modułu).
-> - `-v` pokazuje pełny wynik każdego zadania; `--start-at-task "Usuń nano razem z konfiguracją"` zaczyna od wskazanego.
+> - `-v` pokazuje pełny wynik każdego zadania.
 
-Dokumentacja modułu w konsoli: `ansible-doc ansible.builtin.apt` (przykłady na końcu: `/EXAMPLES`).
+---
 
-### Krok 2 — Uruchom w bezpiecznej kolejności
+## Część A — pakiety i usługi (blok 1)
 
-```bash
-ansible-playbook operacje_pakiety.yml --syntax-check
-ansible-playbook operacje_pakiety.yml --check --diff
-ansible-playbook operacje_pakiety.yml
+### Krok 1 — Zestaw narzędzi: `apt` z listą pakietów
+
+W `operacje_pakiety.yml` znajdź zadanie „Zainstaluj firmowy zestaw narzędzi”.
+
+Było:
+```yaml
+    - name: Zainstaluj firmowy zestaw narzędzi
+      # TODO (krok 1, obowiązkowe): ...
+      ansible.builtin.debug:      # zastępczy — zamień na moduł z TODO
+        msg: "TODO: uzupełnij zadanie „Zainstaluj firmowy zestaw narzędzi”"
 ```
 
-> Na czystym hoście `--check` zatrzyma się na zadaniu z usługą: `Could not find the requested service cron`.
-> To nie błąd w playbooku: w trybie `--check` moduł `apt` niczego nie instaluje, więc usługi `cron` jeszcze nie ma.
-> Przejrzyj, co `--check` zdążył pokazać, i uruchom playbook bez `--check`. Więcej o tym w L10.
+Ma być:
+```yaml
+    - name: Zainstaluj firmowy zestaw narzędzi
+      ansible.builtin.apt:
+        name: [htop, vim, curl, tree]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+```
 
-Aktualizacja systemu przy pierwszym uruchomieniu trwa 1–3 minuty.
-
-Sprawdź wynik poleceniami ad-hoc:
+- `name` przyjmuje listę: jedno wywołanie `apt` instaluje wszystkie pakiety;
+- `update_cache` odświeża listę pakietów (`apt update`), `cache_valid_time` — nie częściej niż raz na godzinę.
 
 ```bash
+ansible-playbook operacje_pakiety.yml
 ansible webservers -m command -a "htop --version"
-ansible webservers -m command -a "which nano"            # oczekiwany błąd: rc=1, nano nie ma
-ansible webservers -b -m command -a "systemctl is-active cron"
+```
+
+### Krok 2 — Pakiet i usługa `cron`
+
+Uzupełnij dwa zadania tak samo:
+- „Zainstaluj harmonogram zadań cron” — `ansible.builtin.apt`, `name: cron`, `state: present`;
+- „Uruchom cron i włącz go przy starcie systemu” — `ansible.builtin.service` z `name: cron`, `state: started`,
+  `enabled: true`.
+
+`state: started` — usługa ma działać teraz; `enabled: true` — ma wstać sama po restarcie serwera.
+
+```bash
+ansible-playbook operacje_pakiety.yml
+ansible webservers -b -m command -a "systemctl is-active cron"      # active
 ```
 
 ### Krok 3 — Drugie uruchomienie
@@ -70,13 +78,45 @@ ansible webservers -b -m command -a "systemctl is-active cron"
 ansible-playbook operacje_pakiety.yml
 ```
 
-Oczekiwany wynik: `changed=0` na obu hostach. Wyjątek: zadanie aktualizacji może zgłosić zmianę, jeśli między
-uruchomieniami wyszły nowe pakiety.
+Oczekiwany wynik: `changed=0` na obu hostach. Pakiety są, usługa działa — moduły nic nie zmieniają.
+
+**Gotowe, gdy:** drugie uruchomienie daje `changed=0`, a `systemctl is-active cron` — `active`.
+
+### Dodatkowe (część A)
+
+#### D1 — Usuń `nano` razem z konfiguracją
+
+Zadanie „Usuń nano razem z konfiguracją”: `ansible.builtin.apt` z `state: absent`, `purge: true`, `autoremove: true`.
+
+```bash
+ansible webservers -m command -a "which nano"            # oczekiwany błąd: rc=1, nano nie ma
+```
+
+#### D2 — Bezpieczna aktualizacja systemu
+
+Zadanie „Bezpieczna aktualizacja systemu”: `ansible.builtin.apt` z `upgrade: safe`. Pierwsze uruchomienie trwa
+1–3 minuty. Drugie może znów zgłosić zmianę, jeśli między uruchomieniami wyszły nowe pakiety.
+
+Przeczytaj też dwa gotowe zadania na końcu pliku (`stat`, `register`, `when`) — wrócimy do nich w L7.
+
+#### D3 — Bezpieczna kolejność: najpierw sprawdź
+
+Na nowym serwerze uruchamiasz playbook w trzech krokach:
+
+```bash
+ansible-playbook operacje_pakiety.yml --syntax-check
+ansible-playbook operacje_pakiety.yml --check --diff
+ansible-playbook operacje_pakiety.yml
+```
+
+Usuń `cron` (`ansible webservers -b -m apt -a "name=cron state=absent"`) i uruchom `--check --diff`. Zatrzyma się
+na usłudze: `Could not find the requested service cron`. To nie błąd w playbooku: w trybie `--check` moduł `apt`
+niczego nie instaluje, więc usługi `cron` jeszcze nie ma. Uruchom bez `--check`. Więcej o tym w L10.
 
 ### Sprawdzenie (część A)
-- Czym różni się `state: present` od `state: latest`? Który zapis daje ten sam wynik za tydzień?
-- Po co `cache_valid_time`? Co by się działo bez niego przy każdym uruchomieniu?
 - Co oznacza `enabled: true` w module `service`, a co `state: started`?
+- Po co `cache_valid_time`? Co by się działo bez niego przy każdym uruchomieniu?
+- (dodatkowe) Czym różni się `state: present` od `state: latest`? Który zapis daje ten sam wynik za tydzień?
 
 Rozwiązanie: `operacje_pakiety_odpowiedz.yml`.
 
@@ -84,40 +124,31 @@ Rozwiązanie: `operacje_pakiety_odpowiedz.yml`.
 
 ## Część B — pliki konfiguracyjne (blok 2)
 
-### Krok 4 — Uzupełnij `operacje_pliki.yml`
+### Krok 4 — Zmiana jednej linii: `lineinfile`
 
-Gotowe zadania przeczytaj:
+W `operacje_pliki.yml` najpierw przeczytaj gotowe zadania:
 - MOTD z szablonu `templates/motd.j2` (`template` z `backup: true`) — zajrzyj do szablonu: fakty hosta w pliku;
-- konfiguracja początkowa aplikacji (`copy` z `force: false`) — dlaczego `force: false`? Pytanie w „Sprawdzeniu”.
+- konfiguracja początkowa aplikacji (`copy` z `force: false`) — plik powstaje tylko wtedy, gdy go jeszcze nie ma.
 
-Uzupełnij `# TODO`:
-1. `log_level=info` → `log_level=debug`: `ansible.builtin.lineinfile` z `regexp: '^log_level='`.
-2. Sekcja monitoringu: `ansible.builtin.blockinfile` z własnym `marker`.
-3. Pobranie pliku ze wszystkich hostów do katalogu `pobrane/`: `ansible.builtin.fetch`.
+Uzupełnij zadanie „Włącz logowanie debug”: ma zamienić `log_level=info` na `log_level=debug`.
 
-> **Podpowiedzi:** `ansible-doc -s ansible.builtin.lineinfile` (`path`, `regexp`, `line`),
-> `ansible-doc -s ansible.builtin.blockinfile` (`path`, `block`, `marker`) i `ansible-doc -s ansible.builtin.fetch`
-> (`src`, `dest`). Dwie linie w `block` zapisz blokiem YAML: `block: |` i linie pod spodem, wcięte głębiej.
-> Po uruchomieniu sprawdź treść pliku (zadanie „Pokaż końcową konfigurację”): czy `log_level` jest jeden?
+```yaml
+    - name: Włącz logowanie debug
+      ansible.builtin.lineinfile:
+        path: "{{ plik_konfiguracji }}"
+        regexp: '^log_level='
+        line: log_level=debug
+```
+
+`regexp` znajduje linię do zamiany, `line` to jej nowa treść. Gdy takiej linii nie ma, moduł dopisze `line` na końcu.
 
 ```bash
-ansible-playbook operacje_pliki.yml --syntax-check
 ansible-playbook operacje_pliki.yml
-```
-
-> Tu nie zaczynamy od `--check`: na czystym hoście nie ma jeszcze `/etc/szkolenie/app.conf`, a w trybie `--check`
-> zadanie `copy` go nie utworzy, więc `lineinfile` skończy się błędem `Destination ... does not exist`.
-> Zadania zależne od wcześniejszych zmian mogą w `--check` paść — wrócimy do tego w L10.
-
-Sprawdź:
-
-```bash
 ansible webservers -m command -a "cat /etc/motd"
-ansible webservers -m command -a "cat /etc/szkolenie/app.conf"
-find pobrane/ -type f        # pobrane/<host>/etc/szkolenie/app.conf
+ansible webservers -m command -a "cat /etc/szkolenie/app.conf"     # log_level=debug, tylko jeden
 ```
 
-### Krok 5 — Drugie uruchomienie i ręczna zmiana
+### Krok 5 — Ręczna zmiana wraca do stanu z playbooka
 
 ```bash
 ansible-playbook operacje_pliki.yml                    # changed=0
@@ -126,12 +157,37 @@ ansible-playbook operacje_pliki.yml --check --diff     # Ansible pokazuje, co pr
 ansible-playbook operacje_pliki.yml                    # web01: changed=1, web02: changed=0
 ```
 
-Ręczna zmiana na serwerze wraca do stanu z playbooka przy następnym uruchomieniu.
+Ktoś zmienił plik ręcznie na serwerze — następne uruchomienie playbooka przywraca stan opisany w kodzie.
+
+**Gotowe, gdy:** po ręcznej zmianie `--check --diff` pokazuje `+log_level=debug`, a uruchomienie zmienia tylko web01.
+
+> Tu nie zaczynamy od `--check`: na czystym hoście nie ma jeszcze `/etc/szkolenie/app.conf`, a w trybie `--check`
+> zadanie `copy` go nie utworzy, więc `lineinfile` skończy się błędem `Destination ... does not exist`.
+
+### Dodatkowe (część B)
+
+#### D4 — Blok kilku linii: `blockinfile`
+
+Zadanie „Dopisz sekcję monitoringu”: `ansible.builtin.blockinfile` z `path`, `marker` i dwiema liniami w `block`
+(parametry w `TODO`). Dwie linie zapisz blokiem YAML: `block: |` i linie pod spodem, wcięte głębiej.
+Uruchom dwa razy i obejrzyj plik: blok jest między znacznikami `BEGIN` i `END`, drugi raz się nie dopisuje.
+
+#### D5 — Pobierz plik z hostów: `fetch`
+
+Zadanie „Pobierz gotową konfigurację z hostów”: `ansible.builtin.fetch` z `src` i `dest: pobrane/`.
+
+```bash
+ansible-playbook operacje_pliki.yml
+find pobrane/ -type f        # pobrane/<host>/etc/szkolenie/app.conf
+```
+
+> Parametry: `ansible-doc -s ansible.builtin.blockinfile` (`path`, `block`, `marker`)
+> i `ansible-doc -s ansible.builtin.fetch` (`src`, `dest`).
 
 ### Sprawdzenie (część B)
 - Kiedy `template`, kiedy `lineinfile`, a kiedy `blockinfile`?
 - Po co `force: false` w zadaniu `copy` z konfiguracją początkową? (co by się działo z `log_level` przy każdym
   uruchomieniu bez tej opcji?)
-- Dlaczego `fetch` zapisuje pliki w `pobrane/<host>/...`, a nie od razu w `pobrane/`?
+- (dodatkowe) Dlaczego `fetch` zapisuje pliki w `pobrane/<host>/...`, a nie od razu w `pobrane/`?
 
 Rozwiązanie: `operacje_pliki_odpowiedz.yml`.

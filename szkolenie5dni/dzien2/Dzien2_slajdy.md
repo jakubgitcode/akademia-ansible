@@ -43,7 +43,7 @@ Jakub Muszyński
 - 14:25 · Handlery, wait\_for, kolejność wykonania → L9
 - 15:25 · Tagi; playbook z asystentem AI → L10; podsumowanie
 
-Laby: dzien2/lab · inventory i ansible.cfg gotowe — piszesz bez -i
+Laby: dzien2/lab, bez -i · w każdym najpierw obowiązkowe kroki, potem dodatkowe
 
 ---
 
@@ -130,13 +130,15 @@ Pełna lista z opisami: ansible-doc -l ansible.builtin
 
 ## Lab L6 — część A
 
-**25 minut · L6\_administracja.md, część A**
+**25 minut · L6\_0\_konfiguracja.md i L6\_administracja.md, część A**
 
-- operacje\_pakiety.yml: uzupełnij TODO
-- --syntax-check → --check --diff → uruchomienie
-- sprawdź ad-hoc: htop, nano, cron
+**Obowiązkowe (20 min): L6.0 kroki 1–3, L6 kroki 1–3**
 
-**Gotowe, gdy: drugie uruchomienie daje changed=0**
+- skąd ustawienie: ansible-config dump --only-changed; -u kontra ansible\_user
+- operacje\_pakiety.yml: apt z listą pakietów, cron: apt + service
+- drugie uruchomienie: changed=0
+
+Dodatkowe: usunięcie nano (purge), upgrade: safe, --check na czystym hoście
 
 ---
 
@@ -298,9 +300,12 @@ copy z force: false tworzy plik tylko raz — potem zmieniają go lineinfile i b
 
 **30 minut · L6\_administracja.md, część B**
 
-- operacje\_pliki.yml: lineinfile, blockinfile, fetch
-- MOTD z szablonu: fakty hosta w pliku
-- ręczna zmiana na web01 → --check --diff → uruchomienie
+**Obowiązkowe (15 min): kroki 4–5**
+
+- operacje\_pliki.yml: lineinfile — log\_level=debug; MOTD z szablonu
+- ręczna zmiana na web01 → --check --diff → uruchomienie przywraca
+
+Dodatkowe: blockinfile (sekcja monitoringu), fetch (pliki z hostów)
 
 ---
 
@@ -365,12 +370,13 @@ copy z force: false tworzy plik tylko raz — potem zmieniają go lineinfile i b
 
 **30 minut · L7\_warunki\_petle.md**
 
-- group\_vars/prod.yml: web02 staje się produkcją
-- petle.yml: katalogi, użytkownicy, raport z register
-- warunki.yml: fakty, group\_names, set\_fact
-- jeśli zdążysz: jedna konfiguracja dla dev i prod
+**Obowiązkowe (15 min): kroki 1–4**
 
-**Pytanie: co jest skipping na web01, a co na web02 — i dlaczego?**
+- group\_vars/prod.yml: web02 staje się produkcją
+- loop: katalogi z listy
+- when: plik PRODUKCJA tylko na web02 — skipping na web01
+
+Dodatkowe: użytkownicy (loop + when), register w pętli, set\_fact, konfiguracja dla dev i prod
 
 ---
 
@@ -441,7 +447,7 @@ Moduł pip działa na hoście i potrzebuje tam python3-packaging (ansible-doc: R
 
 ## Lab L8 — część 1
 
-**35 minut · L8\_wdrozenie.md, kroki 1–6**
+**35 minut · L8\_wdrozenie.md, kroki 1–6 (wszystkie obowiązkowe)**
 
 - przeczytaj naszaaplikacja/README.md
 - wgraj\_aplikacje.yml: zamieniaj debug „TODO” na moduły, krok po kroku
@@ -490,15 +496,15 @@ Moduł pip działa na hoście i potrzebuje tam python3-packaging (ansible-doc: R
 
 ## Lab L8 — część 2
 
-**35 minut · L8\_wdrozenie.md, kroki 7–11**
+**35 minut · L8\_wdrozenie.md, część 2**
 
-- trzy szablony z przykładów dewelopera
-- port, a2ensite, restart Apache
-```
-curl http://localhost:8081/ i :8082/ — dev i prod
-```
+**Obowiązkowe (20 min): kroki 7–9**
 
-**Zanotuj: drugie uruchomienie — ile zmian i dlaczego?**
+- gotowe szablony z templates/odpowiedz/ → trzy zadania template
+- a2ensite z creates, restart Apache; curl :8081 i :8082 — dev i prod
+- zanotuj: drugie uruchomienie — ile zmian i dlaczego?
+
+Dodatkowe: szablony samodzielnie z przykładów dewelopera, port nasłuchu, szablony w pętli
 
 ---
 
@@ -560,10 +566,12 @@ post_tasks:
 
 **30 minut · L9\_handlery.md**
 
+**Obowiązkowe (15 min): kroki 1–2**
+
 - restart jako handler, notify przy zadaniach
-- zmiana wersji → handler tylko wtedy
-- wait\_for, pre\_tasks, post\_tasks: zapisz kolejność
-- jeśli zdążysz: pułapka — błąd po zmianie konfiguracji
+- zmiana wersji → handler raz; kolejne uruchomienie — wcale
+
+Dodatkowe: wait\_for, pre\_tasks i post\_tasks (zapisz kolejność), pułapka: błąd po zmianie
 
 ---
 
@@ -636,11 +644,12 @@ ITwiz, 20.11.2026: itwiz.pl/co-zostaje-programiscie-gdy-kod-pisze-juz-ai/
 
 **20 minut · L10\_tagi.md**
 
-- tagi pakiety, kod, konfiguracja; --tags, --skip-tags, never
-- usun\_aplikacje.yml z asystentem AI — sprawdź przed uruchomieniem
-- --check na hoście bez aplikacji: co pada i dlaczego?
+**Obowiązkowe (10 min): kroki 1–2**
 
-**Na koniec: aplikacja od zera jednym poleceniem**
+- tagi pakiety, kod, konfiguracja; --list-tasks --tags
+- --tags konfiguracja, --skip-tags pakiety
+
+Dodatkowe: never (diagnostyka); usun\_aplikacje.yml z asystentem AI i --check na hoście bez aplikacji
 
 ---
 
@@ -658,9 +667,9 @@ ITwiz, 20.11.2026: itwiz.pl/co-zostaje-programiscie-gdy-kod-pisze-juz-ai/
 
 ## Zadanie domowe
 
-- L7, krok 4, jeśli nie zdążyłeś: konfiguracja per środowisko
-- L8, dodatkowe: trzy zadania template zastąp jednym z loop
-- L9, krok 5: pułapka handlerów i --force-handlers
+- Dodatkowe kroki, których nie zdążyłeś — wybierz 2–3:
+- L7 D5: jedna konfiguracja dla dev i prod; L8 D1: szablony z przykładów dewelopera
+- L9 D3: pułapka handlerów i --force-handlers; L10 D2: playbook z asystentem AI
 - Pytania z sekcji „Sprawdzenie” w L6–L10 — omówimy rano
 
 ---
