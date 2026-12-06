@@ -8,7 +8,7 @@
 - name: Restart serwerów aplikacji
   hosts: appservers
   become: true
-  # TODO (krok 3): odkomentuj linię poniżej — play po jednym hoście
+  # TODO (L18, krok 5, obowiązkowe): odkomentuj linię poniżej — play po jednym hoście
   # serial: 1
 
   vars:

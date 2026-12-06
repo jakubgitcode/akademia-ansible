@@ -58,7 +58,7 @@ time ansible-playbook -i inventories/prod site.yml      # bierze fakty z .fakty/
 ls .fakty/           # pliki z przedrostkiem, np. s1_web02
 ```
 
-Przy okazji: z pamięcią faktów `--limit appservers` zna fakty bazy z poprzedniego uruchomienia (dzień 3, L13, krok 9).
+Przy okazji: z pamięcią faktów `--limit appservers` zna fakty bazy z poprzedniego uruchomienia (dzień 3, L13, D1).
 W firmie zamiast plików: Redis, wspólny dla zespołu albo AWX.
 
 ### Krok 4 — mitogen

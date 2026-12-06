@@ -7,13 +7,17 @@ klient ──► web01: load balancer (nginx, :80) ──► web02, web03: aplik
            http://localhost:8081                  http://localhost:8082, :8083
 ```
 
-| Lab | Kiedy | Temat | Czas |
-|---|---|---|---|
-| [L11, część A](L11_role.md) | blok 1 | playbook z dnia 2 → rola `aplikacja` | 25 min |
-| [L11, część B](L11_role.md#część-b--rola-w-siteyml-blok-2) | blok 2 | `site.yml` z rolą, `defaults` a `vars`, `import_role` a `include_role`; dla chętnych: [kolejność handlerów przy kilku rolach](kolejnosc_handlerow/README.md) | 35 min |
-| [L12](L12_galaxy.md) | blok 3 | Galaxy i kolekcje, przypięte wersje | 30 min |
-| [L13](L13_baza.md) | bloki 4 i 5 | baza danych z roli z Galaxy, spięcie przez `hostvars` | 35 + 35 min |
-| [L14](L14_balanser.md) | bloki 6 i 7 | load balancer, skalowanie na trzeci host, diagnoza warstwami | 35 + 15 min |
+Każdy lab ma **część obowiązkową** — proste kroki z gotowymi fragmentami kodu, na które wystarcza czas bloku —
+i **dodatkowe** kroki D1, D2, … dla tych, którzy skończą wcześniej. Kolejne laby budują na obowiązkowych krokach
+poprzednich, nie na dodatkowych.
+
+| Lab | Kiedy | Temat | Obowiązkowe | Czas bloku |
+|---|---|---|---|---|
+| [L11, część A](L11_role.md) | blok 1 | playbook z dnia 2 → rola `aplikacja` | kroki 1–4 | 25 min |
+| [L11, część B](L11_role.md#część-b--rola-w-siteyml-blok-2) | blok 2 | `site.yml` z rolą, `changed=0`, parametr z group_vars; dodatkowe: `vars/`, `import_role` a `include_role`, [kolejność handlerów przy kilku rolach](kolejnosc_handlerow/README.md) | kroki 5–7 | 35 min |
+| [L12](L12_galaxy.md) | blok 3 | Galaxy i kolekcje, przypięte wersje | kroki 1–3 | 30 min |
+| [L13](L13_baza.md) | bloki 4 i 5 | baza danych z roli z Galaxy, spięcie przez `hostvars`; dodatkowe: `--limit` i `delegate_facts` | kroki 1–8 | 35 + 35 min |
+| [L14](L14_balanser.md) | bloki 6 i 7 | load balancer, skalowanie na trzeci host, diagnoza warstwami | kroki 1–9 | 35 + 15 min |
 
 ## Środowisko
 

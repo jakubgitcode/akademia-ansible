@@ -43,7 +43,7 @@ Jakub Muszyński
 - 14:25 · Load balancer i skalowanie na trzeci host → L14
 - 15:25 · Diagnoza warstwami; podsumowanie części podstawowej
 
-Laby: dzien3/lab · od dziś trzy hosty: web01, web02, web03
+Laby: dzien3/lab · w każdym najpierw kroki obowiązkowe
 
 ---
 
@@ -169,14 +169,16 @@ W roli: src: config.cfg.j2 zamiast src: templates/config.cfg.j2 — rola szuka w
 
 ## Lab L11 — część A
 
-**25 minut · L11\_role.md, kroki 1–4**
+**25 minut · L11\_role.md, część A**
+
+**Obowiązkowe (25 min): kroki 1–4**
 
 - wgraj\_aplikacje.yml na appservers: stan wzorcowy na web02
 ```
 ansible-galaxy role init roles/aplikacja
 ```
 
-- przenieś zadania, handlery, szablony, kod i zmienne
+- przenieś zadania, handlery, szablony, kod i zmienne (w vi: :%s/^    //)
 - zmienne roli z prefiksem aplikacja\_
 
 ---
@@ -259,20 +261,23 @@ post_tasks     → handlery z post_tasks
 - Kolejność handlerów: wg definicji, nie wg notify; między rolami nie polegaj — notify w handlerze albo flush\_handlers
 - Ta sama nazwa handlera w dwóch rolach: wykona się tylko ostatni wczytany → nazwy z nazwą roli
 
-L11, krok 10 (dla chętnych): kolejnosc\_handlerow/ — tylko localhost, kilka sekund
+L11, D4 (dodatkowe): kolejnosc\_handlerow/ — tylko localhost, kilka sekund
 
 ---
 
 ## Lab L11 — część B
 
-**35 minut · L11\_role.md, kroki 5–9 (krok 10 dla chętnych)**
+**35 minut · L11\_role.md, część B**
+
+**Obowiązkowe (20 min): kroki 5–7**
 
 - site.yml: pre\_tasks, roles, post\_tasks
 
 **Dowód: changed=0 na web02**
 
-- defaults kontra group\_vars kontra vars: pułapka
-- import\_include.yml: --list-tasks, --list-tags
+- aplikacja\_nazwa w group\_vars wygrywa z defaults roli
+
+Dodatkowe: vars/ i pułapka, import\_include.yml, meta i README, kolejność handlerów
 
 ---
 
@@ -365,16 +370,16 @@ collections_path = galaxy/collections
 
 **30 minut · L12\_galaxy.md**
 
+**Obowiązkowe (15 min): kroki 1–3**
+
+- requirements.yml: przypięte wersje; roles\_path w ansible.cfg
 ```
 ansible-galaxy install -r requirements.yml
 ```
 
-- skąd kolekcja community.mysql? (pakiet ansible)
-```
-ansible-doc community.mysql.mysql_db — ostrzeżenie o przeniesieniu
-```
+- parametry roli geerlingguy.mysql w defaults/main.yml
 
-- czytamy rolę geerlingguy.mysql: zmienne, zadania, wiele dystrybucji
+Dodatkowe: skąd kolekcja, ansible-doc i pełne nazwy, kod roli, Galaxy w przeglądarce
 
 ---
 
@@ -437,10 +442,12 @@ mysql_users:
 
 ## Lab L13 — część 1
 
-**35 minut · L13\_baza.md, kroki 1–6**
+**35 minut · L13\_baza.md, część 1**
+
+**Obowiązkowe (35 min): kroki 1–6**
 
 - porządki: web01 przestaje być serwerem aplikacji
-- group\_vars/databases.yml: parametry roli
+- group\_vars/databases.yml: parametry roli (gotowy fragment)
 - play bazy na początku site.yml
 
 **Gotowe, gdy: SHOW DATABASES pokazuje naszaaplikacja, drugie uruchomienie changed=0**
@@ -500,7 +507,9 @@ ansible-playbook site.yml --limit appservers
 
 ## Lab L13 — część 2
 
-**35 minut · L13\_baza.md, kroki 7–9**
+**35 minut · L13\_baza.md, część 2**
+
+**Obowiązkowe (25 min): kroki 7–8**
 
 - rola aplikacja: parametry bazy i sekcja \[baza\] w szablonie
 - group\_vars/appservers.yml: adres z hostvars
@@ -508,7 +517,7 @@ ansible-playbook site.yml --limit appservers
 curl localhost:8082 — Baza danych: połączona z …
 ```
 
-- --limit appservers: błąd i naprawa przez delegate\_facts
+Dodatkowe: --limit appservers — błąd i naprawa przez delegate\_facts; mysql\_info
 
 ---
 
@@ -551,9 +560,11 @@ ansible-playbook site.yml
 
 ## Lab L14 — load balancer i skalowanie
 
-**35 minut · L14\_balanser.md, kroki 1–6**
+**35 minut · L14\_balanser.md, część A**
 
-- pętla w szablonie nginx
+**Obowiązkowe (35 min): kroki 1–6**
+
+- pętla w szablonie nginx (gotowy fragment)
 - play load balancera na końcu site.yml
 - web03 w appservers → jedno polecenie
 
@@ -592,14 +603,18 @@ ansible-playbook site.yml: przywraca stan opisany w kodzie
 
 ## Lab L14 — część B: awaria
 
-**15 minut · L14\_balanser.md, kroki 7–9**
+**15 minut · L14\_balanser.md, część B**
+
+**Obowiązkowe (15 min): kroki 7–9 — jedna awaria**
 
 ```
 ansible-playbook awaria.yml > /dev/null
 ```
 
 - znajdź warstwę: load balancer, aplikacja, baza
-- napraw: site.yml; powtórz z inną awarią
+- napraw: site.yml
+
+Dodatkowe: kolejne awarie, skalowanie w dół, kilka instancji na jednym hoście
 
 ---
 
@@ -617,8 +632,9 @@ ansible-playbook awaria.yml > /dev/null
 
 ## Zadanie domowe
 
-- L11, krok 9: meta/main.yml i README roli
-- L14, dodatkowe: skalowanie w dół — jak wyłączyć aplikację na usuniętym z grupy hoście?
+- Dodatkowe kroki, których nie zdążyłeś — wybierz 2–3:
+- L11 D1: vars/ i pułapka; L11 D3: meta/main.yml i README roli
+- L13 D1: --limit i delegate\_facts; L14 D2: skalowanie w dół
 - Gdzie w projekcie są hasła? Zapisz listę — jutro przeniesiemy je do vault
 - Pytania z sekcji „Sprawdzenie” w L11–L14 — omówimy rano
 

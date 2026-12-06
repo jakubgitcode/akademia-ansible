@@ -1,6 +1,6 @@
 # {{ ansible_managed }}
 upstream naszaaplikacja {
-{#  TODO (L14, krok 2): zamień linię „server TODO:TODO;” na pętlę for po hostach z grupy
+{#  TODO (L14, krok 2, obowiązkowe; gotowa pętla w instrukcji L14): zamień linię „server TODO:TODO;” na pętlę for po hostach z grupy
     loadbalancer_grupa_backendow (lista hostów: groups[loadbalancer_grupa_backendow]).
     Dla każdego hosta jedna linia:   server ADRES:PORT;
       ADRES: adres IP hosta z jego faktów — hostvars[host].ansible_facts.default_ipv4.address

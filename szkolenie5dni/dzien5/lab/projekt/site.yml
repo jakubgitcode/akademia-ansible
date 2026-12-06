@@ -18,7 +18,7 @@
 
   pre_tasks:
     # Adres bazy pochodzi z faktów hosta bazy. Przy --limit appservers play bazy się nie wykonuje,
-    # więc fakty zbieramy tu jawnie (L13, krok 9).
+    # więc fakty zbieramy tu jawnie (L13, D1).
     - name: Zbierz fakty hostów bazy danych
       ansible.builtin.setup:
       delegate_to: "{{ item }}"

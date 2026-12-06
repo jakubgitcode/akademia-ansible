@@ -1,5 +1,5 @@
 ---
-# L18, część A — sterowanie wykonaniem (ROZWIĄZANIE). Dev (web04):
+# L18, część A i D1 — sterowanie wykonaniem (ROZWIĄZANIE). Dev (web04):
 #   ansible-playbook sterowanie.yml
 #   ansible-playbook sterowanie.yml -e zepsuj=true      # zmiana nieudana → wycofanie (rescue)
 

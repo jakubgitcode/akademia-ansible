@@ -1,7 +1,7 @@
 ---
-# L18, część A — sterowanie wykonaniem. Dev (web04). Uzupełnij miejsca oznaczone # TODO.
+# L18, część A — sterowanie wykonaniem. Dev (web04). TODO 1–4: krok 1 (obowiązkowe, fragmenty w instrukcji); TODO 5: D1 (dodatkowe).
 #   ansible-playbook sterowanie.yml
-#   ansible-playbook sterowanie.yml -e zepsuj=true      # zmiana nieudana → wycofanie (rescue, TODO 5)
+#   ansible-playbook sterowanie.yml -e zepsuj=true      # zmiana nieudana → wycofanie (rescue, TODO 5, D1)
 
 - name: Sprawdzenie aplikacji i zmiana konfiguracji z wycofaniem
   hosts: appservers
@@ -91,7 +91,7 @@
           delay: 2
 
       rescue:
-        # TODO 5: trzy zadania wycofania:
+        # TODO 5 (D1, dodatkowe): trzy zadania wycofania:
         #   - przywróć plik z kopii: ansible.builtin.copy, src: "{{ plik_konfiguracji }}.kopia",
         #     dest: "{{ plik_konfiguracji }}", remote_src: true, owner: root, group: www-data, mode: '0640'
         #     (bez owner/group plik dostanie właściciela kopii — root:root — i Apache go nie przeczyta)

@@ -1,4 +1,4 @@
-# Kolejność handlerów: pre_tasks, roles, tasks, post_tasks, kilka ról (L11, krok 10)
+# Kolejność handlerów: pre_tasks, roles, tasks, post_tasks, kilka ról (L11, D4)
 
 W dniu 2 (L9) handlery były w jednym playu bez ról. Tu zobaczysz, co się dzieje, gdy w playu są role, zależności
 ról i role wołane z `tasks`. Osobny mały projekt: tylko `localhost`, zadania to `ansible.builtin.debug`, więc

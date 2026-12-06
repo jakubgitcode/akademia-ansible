@@ -12,4 +12,4 @@ all:
     deweloperskie:
       hosts:
         web04:
-    # TODO (L15, krok 8): dopisz grupę monitorowane z hostami web02 i web04
+    # TODO (L15, D3, dodatkowe): dopisz grupę monitorowane z hostami web02 i web04

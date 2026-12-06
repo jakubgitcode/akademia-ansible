@@ -1,5 +1,5 @@
 ---
-# L18, część C — restart klastra węzeł po węźle tylko w kroku restartu (wzorzec prowadzącego).
+# L18, D2 (dodatkowe) — restart klastra węzeł po węźle tylko w kroku restartu (wzorzec prowadzącego).
 #   ansible-playbook -i inventories/prod restart_klastra.yml
 #   ansible-playbook -i inventories/prod restart_klastra.yml -e awaria_na=web02
 #

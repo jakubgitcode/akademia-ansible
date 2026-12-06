@@ -8,15 +8,19 @@ prod: web01 (load balancer + baza) → web02, web03 (aplikacja)     http://local
 dev:  web04 — cała aplikacja na jednym hoście                      http://localhost:8084
 ```
 
-| Lab | Kiedy | Temat | Czas |
-|---|---|---|---|
-| [L15, część A](L15_srodowiska.md) | blok 1 | inventory per środowisko: dev na web04 | 25 min |
-| [L15, część B](L15_srodowiska.md#część-b--gdzie-trzymać-zmienne-inventory-dynamiczne-blok-2) | blok 2 | gdzie trzymać zmienne; inventory dynamiczne i hybrydowe | 35 min |
-| [L16](L16_vault.md) | blok 3 | ansible-vault: hasła dev i prod, `no_log`, rotacja hasła | 35 min |
-| [L17](L17_diagnostyka.md) | blok 4 | pięć błędów do znalezienia; moduł od środka | 35 min |
-| [L18, część A](L18_sterowanie.md) | blok 5 | `changed_when`, `failed_when`, `until`, `assert`, `block`/`rescue` | 35 min |
-| [L18, część B](L18_sterowanie.md#część-b--restart-bez-przerwy-w-działaniu-blok-6) | blok 6 | restart po jednym węźle: `serial` | 35 min |
-| [L18, część C](L18_sterowanie.md#część-c--throttle-i-restart-w-handlerze-blok-7) | blok 7 | `throttle` a restart w handlerze z pętlą | 15 min |
+Każdy lab ma **część obowiązkową** — proste kroki z gotowymi fragmentami kodu, na które wystarcza czas bloku —
+i **dodatkowe** kroki D1, D2, … dla tych, którzy skończą wcześniej. Kolejne laby budują na obowiązkowych krokach
+poprzednich, nie na dodatkowych.
+
+| Lab | Kiedy | Temat | Obowiązkowe | Czas bloku |
+|---|---|---|---|---|
+| [L15, część A](L15_srodowiska.md) | blok 1 | inventory per środowisko: dev na web04 | kroki 1–6 | 25 min |
+| [L15, część B](L15_srodowiska.md#część-b--gdzie-trzymać-zmienne-inventory-dynamiczne-blok-2) | blok 2 | gdzie trzymać zmienne; inventory dynamiczne; dodatkowe: pierwszeństwo, inventory hybrydowe | kroki 7–8 | 35 min |
+| [L16](L16_vault.md) | blok 3 | ansible-vault: hasła dev i prod; dodatkowe: przecieki i `no_log`, rotacja hasła, `encrypt_string` | kroki 1–7 | 35 min |
+| [L17](L17_diagnostyka.md) | blok 4 | pięć błędów do znalezienia; dodatkowe: moduł od środka | część A | 35 min |
+| [L18, część A](L18_sterowanie.md) | blok 5 | `changed_when`, `until`, `assert`, `failed_when`; dodatkowe: `block`/`rescue` | kroki 1–2 | 35 min |
+| [L18, część B](L18_sterowanie.md#część-b--restart-bez-przerwy-w-działaniu-blok-6) | blok 6 | restart po jednym węźle: `serial` | kroki 3–6 | 35 min |
+| [L18, część C](L18_sterowanie.md#część-c--throttle-blok-7) | blok 7 | `throttle`; dodatkowe: restart w handlerze z pętlą | krok 7 | 15 min |
 
 ## Środowisko
 

@@ -1,6 +1,7 @@
 # L11 — Playbook z dnia 2 zamieniamy w rolę
 
 Część A robisz w bloku 1 (25 min), część B w bloku 2 (35 min).
+Obowiązkowe: kroki 1–4 w części A i kroki 5–7 w części B. Potem dodatkowe D1–D4.
 
 **Po co:** playbook `wgraj_aplikacje.yml` działa, ale wszystko jest w jednym pliku: zadania, zmienne, handlery,
 a szablony i kod leżą obok. Rola to ta sama treść ułożona w standardowe katalogi — da się ją użyć w wielu
@@ -9,7 +10,9 @@ playbookach, przekazać innemu zespołowi albo opublikować w Galaxy.
 **Zasada refaktoryzacji:** po przeróbce wynik na serwerze ma być identyczny. Dowód: uruchomienie roli na hoście
 postawionym starym playbookiem daje `changed=0`.
 
-## Część A — z playbooka do katalogów roli (blok 1)
+---
+
+## Część A — z playbooka do katalogów roli (blok 1, obowiązkowe)
 
 ### Krok 1 — Punkt startu
 
@@ -40,8 +43,8 @@ tree roles/aplikacja
 | `templates/` | szablony Jinja2 | katalog `templates/` |
 | `files/` | pliki kopiowane bez zmian | katalog `naszaaplikacja/` (kod aplikacji) |
 | `defaults/main.yml` | **parametry** roli — łatwo je nadpisać | sekcja `vars:` |
-| `vars/main.yml` | **stałe** roli — wygrywają z inventory | (nowe) lista pakietów |
-| `meta/main.yml` | opis roli, zależności | (nowe) |
+| `vars/main.yml` | **stałe** roli — wygrywają z inventory | (D1) |
+| `meta/main.yml` | opis roli, zależności | (D3) |
 
 Katalogu `tests/` nie potrzebujemy — możesz go usunąć.
 
@@ -52,7 +55,15 @@ Katalogu `tests/` nie potrzebujemy — możesz go usunąć.
    zadania zaczynają się od pierwszej kolumny.
 2. Do `roles/aplikacja/handlers/main.yml` — tak samo zawartość sekcji `handlers:`.
 
-W edytorze `vi`: zaznacz linie (`V`, strzałki) i `<` przesuwa o jeden poziom wcięcia.
+Przesuwanie w `vi`: po wklejeniu wpisz `:%s/^    //` i Enter — usuwa 4 spacje z początku każdej linii pliku.
+Początek pliku ma wyglądać tak:
+
+```yaml
+---
+- name: Zainstaluj Apache, mod_wsgi, venv i packaging
+  ansible.builtin.apt:
+    name:
+```
 
 ### Krok 4 — Szablony, kod, zmienne
 
@@ -64,20 +75,23 @@ cp -r naszaaplikacja roles/aplikacja/files/
 1. W zadaniach `template` zmień `src: templates/config.cfg.j2` na `src: config.cfg.j2` (i tak dla trzech szablonów):
    rola szuka szablonów we własnym katalogu `templates/`. `src: naszaaplikacja/` w zadaniu `copy` zostaje —
    rola szuka plików w `files/`.
-2. Do `roles/aplikacja/defaults/main.yml` przenieś zmienne z sekcji `vars:` playbooka.
-3. Do `roles/aplikacja/vars/main.yml` wpisz listę pakietów jako `aplikacja_pakiety` i w zadaniu `apt` użyj
-   `name: "{{ aplikacja_pakiety }}"`.
+2. Do `roles/aplikacja/defaults/main.yml` przenieś zmienne z sekcji `vars:` playbooka (bez linii `vars:`; wcięcie usuń tak jak w kroku 3).
 
 Wszystkie zmienne roli zaczynają się od `aplikacja_` — nazwy roli. Dzięki temu nie zderzą się ze zmiennymi
 innych ról w tym samym playu.
 
+**Gotowe, gdy:** `roles/aplikacja/` ma zadania, handlery, trzy szablony, kod w `files/naszaaplikacja/`
+i zmienne w `defaults/main.yml`. Czy działa — sprawdzisz w kroku 6.
+
+---
+
 ## Część B — rola w site.yml (blok 2)
 
-### Krok 5 — site.yml
+### Krok 5 — site.yml (obowiązkowe)
 
 Otwórz `site.yml`. To główny playbook projektu: dziś dojdą do niego trzy warstwy.
 
-1. Przenieś `pre_tasks` i `post_tasks` z `wgraj_aplikacje.yml` do playa „Warstwa aplikacji”.
+1. Przenieś `pre_tasks` i `post_tasks` z `wgraj_aplikacje.yml` do playa „Warstwa aplikacji” (to samo wcięcie co `roles:`).
 2. Zamień `roles: []` na:
    ```yaml
      roles:
@@ -89,7 +103,7 @@ ansible-playbook site.yml --syntax-check
 ansible-playbook site.yml --list-tasks     # zadania roli z prefiksem „aplikacja :”
 ```
 
-### Krok 6 — Dowód refaktoryzacji: changed=0
+### Krok 6 — Dowód refaktoryzacji: changed=0 (obowiązkowe)
 
 ```bash
 ansible-playbook site.yml
@@ -101,17 +115,39 @@ Oczekiwany wynik: `changed=0`. Każda zmiana oznacza, że rola robi coś inaczej
 Typowe przyczyny: zostało `src: templates/…` w zadaniu `template` (błąd „Could not find or access”),
 zmienna z literówką w `defaults/main.yml`, brak pliku w `files/naszaaplikacja/`.
 
-### Krok 7 — Parametry: defaults kontra group_vars kontra vars
+### Krok 7 — Parametr z inventory wygrywa z defaults (obowiązkowe)
 
-1. W `inventory/group_vars/appservers.yml` wpisz `aplikacja_nazwa: "Nasza aplikacja — produkcja"` i uruchom
-   `site.yml`. Nowa nazwa jest na stronie: **group_vars wygrywa z `defaults/` roli**.
+W `inventory/group_vars/appservers.yml` wpisz:
+
+```yaml
+aplikacja_nazwa: "Nasza aplikacja — produkcja"
+```
+
+```bash
+ansible-playbook site.yml
+curl http://localhost:8082/          # nowa nazwa
+```
+
+**group_vars wygrywa z `defaults/` roli.** Tak używasz cudzej roli: nie zmieniasz jej kodu, tylko podajesz
+parametry w inventory. W L13 tak samo podasz parametry roli z Galaxy.
+
+**Gotowe, gdy:** `site.yml` daje `changed=0` przy drugim uruchomieniu, a strona pokazuje nazwę z group_vars.
+
+---
+
+## Dodatkowe
+
+### D1 — Stałe roli w vars/ i pułapka
+
+1. Listę pakietów z zadania `apt` przenieś do `roles/aplikacja/vars/main.yml` jako `aplikacja_pakiety`,
+   a w zadaniu wpisz `name: "{{ aplikacja_pakiety }}"`. `site.yml`: nadal `changed=0`.
 2. Pułapka: dopisz `aplikacja_nazwa: "Nazwa z vars roli"` na końcu `roles/aplikacja/vars/main.yml` i uruchom.
    Strona pokazuje nazwę z `vars/`: **`vars/` roli wygrywa z group_vars**.
 3. Usuń tę linię z `vars/main.yml` i uruchom ponownie.
 
 Wniosek: parametry, które ktoś ma zmieniać, trzymaj w `defaults/`; w `vars/` tylko to, czego nie wolno nadpisać.
 
-### Krok 8 — import_role kontra include_role
+### D2 — import_role kontra include_role
 
 `import_include.yml` używa roli na dwa sposoby. Nie uruchamiaj go — porównaj:
 
@@ -127,12 +163,12 @@ ansible-playbook import_include.yml --list-tags
 | `when` na zadaniu z rolą | dopisany do każdego zadania roli | sprawdzany raz: wczytać rolę czy nie |
 | pętla (`loop`) | niemożliwa | możliwa — rola kilka razy z różnymi parametrami |
 
-### Krok 9 (jeśli zdążysz) — opis roli
+### D3 — Opis roli
 
 Uzupełnij `roles/aplikacja/meta/main.yml` (`author`, `description`, `platforms`: Ubuntu `noble`)
 i `README.md` roli: co robi, jakie ma parametry. Wzór: `odpowiedz/roles/aplikacja/`.
 
-### Krok 10 (jeśli zdążysz) — handlery przy kilku rolach
+### D4 — Handlery przy kilku rolach
 
 Katalog `kolejnosc_handlerow/` to osobny mały projekt (tylko `localhost`, kilka sekund): kiedy wykonują się handlery
 z ról, jak zależności ról, `meta: flush_handlers` i pułapka dwóch handlerów o tej samej nazwie w różnych rolach.
@@ -145,11 +181,14 @@ ansible-playbook ta_sama_nazwa.yml     # dwie role, jedna nazwa handlera: wykona
 cd ..
 ```
 
+---
+
 ## Sprawdzenie
-- Handler powiadomiony w roli z `roles:` — wykona się przed `tasks` playa czy po nich?
-- Czym różni się `defaults/` od `vars/` w roli? Gdzie trzymasz port aplikacji, a gdzie listę pakietów?
 - Skąd rola wie, gdzie szukać `config.cfg.j2` i katalogu `naszaaplikacja/`?
 - Dlaczego `changed=0` po przeróbce jest dobrym testem?
-- Kiedy `include_role` zamiast `import_role`?
+- Gdzie zmieniasz nazwę aplikacji, żeby nie ruszać kodu roli?
+- (dodatkowe) Czym różni się `defaults/` od `vars/` w roli? Gdzie trzymasz port aplikacji, a gdzie listę pakietów?
+- (dodatkowe) Kiedy `include_role` zamiast `import_role`?
+- (dodatkowe) Handler powiadomiony w roli z `roles:` — wykona się przed `tasks` playa czy po nich?
 
 Rozwiązanie: `odpowiedz/roles/aplikacja/`, play „Warstwa aplikacji” w `odpowiedz/site.yml`.

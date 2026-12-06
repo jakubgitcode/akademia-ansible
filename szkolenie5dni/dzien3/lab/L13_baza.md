@@ -1,11 +1,12 @@
 # L13 — Baza danych z roli z Galaxy i spięcie warstw
 
 Część 1 robisz w bloku 4 (35 min), część 2 w bloku 5 (35 min).
+Obowiązkowe: kroki 1–6 w części 1 i kroki 7–8 w części 2. Potem dodatkowe D1–D2.
 
 **Cel:** MySQL na web01 z roli `geerlingguy.mysql`, a aplikacja na web02 łączy się z nią. Adresu bazy nigdzie
 nie wpisujesz — aplikacja odczytuje go z inventory i faktów hosta bazy.
 
-## Część 1 — warstwa bazy danych (blok 4)
+## Część 1 — warstwa bazy danych (blok 4, obowiązkowe)
 
 ### Krok 1 — web01 zmienia rolę
 
@@ -26,13 +27,28 @@ baza (tworzy bazę i użytkownika) i aplikacja (łączy się z bazą).
 
 ### Krok 3 — Parametry roli: group_vars/databases.yml
 
-Uzupełnij `inventory/group_vars/databases.yml` według `TODO` w pliku. Nazwy zmiennych i format list znalazłeś
-w L12 (`README.md` i `defaults/main.yml` roli). Wartości bazy i użytkownika bierz ze zmiennych z `all.yml`:
+Pod komentarzami w `inventory/group_vars/databases.yml` dopisz parametry roli — te, które znalazłeś w L12, krok 3.
+Wartości bazy i użytkownika bierzesz ze zmiennych z `all.yml`, więc nie powtarzasz ich w dwóch miejscach:
 
 ```yaml
+mysql_root_password: "Szkolenie-Root-2026"
+mysql_python_package_debian: python3-pymysql
+mysql_bind_address: "0.0.0.0"
+
 mysql_databases:
   - name: "{{ db_nazwa }}"
+
+mysql_users:
+  - name: "{{ db_uzytkownik }}"
+    password: "{{ db_haslo }}"
+    host: "%"
+    priv: "{{ db_nazwa }}.*:ALL"
 ```
+
+- `mysql_python_package_debian` — sterownik MySQL dla Pythona, którego używają moduły roli.
+- `mysql_bind_address: "0.0.0.0"` — MySQL przyjmuje połączenia z sieci, nie tylko z localhost.
+- `host: "%"` — użytkownik może się łączyć z dowolnego hosta (serwery aplikacji są na innych hostach).
+- `priv` — uprawnienia: wszystko (`ALL`) na wszystkich tabelach bazy `naszaaplikacja`.
 
 > Hasło roota jawnym tekstem jest tu tylko na czas ćwiczenia — w dniu 4 przeniesiemy hasła do ansible-vault.
 
@@ -58,8 +74,8 @@ ansible-playbook site.yml
 ansible databases -b -m command -a "mysql -e 'SHOW DATABASES'"      # jest baza naszaaplikacja
 ```
 
-Pierwsze uruchomienie trwa kilka minut (instalacja MySQL). Przeczytaj ostrzeżenia `DEPRECATION WARNING`:
-to przeniesienie modułów `community.mysql` → `ansible.mysql` z L12, nie błąd w Twoim kodzie.
+Pierwsze uruchomienie trwa kilka minut (instalacja MySQL). Ostrzeżenia `DEPRECATION WARNING` to przeniesienie
+modułów `community.mysql` → `ansible.mysql` (L12, D1), nie błąd w Twoim kodzie.
 
 ### Krok 6 — Drugie uruchomienie
 
@@ -69,7 +85,7 @@ ansible-playbook site.yml          # changed=0 — także rola z Galaxy jest ide
 
 ---
 
-## Część 2 — spięcie aplikacji z bazą (blok 5)
+## Część 2 — spięcie aplikacji z bazą (blok 5, obowiązkowe)
 
 ### Krok 7 — Rola aplikacja dostaje parametry bazy
 
@@ -114,7 +130,13 @@ curl http://localhost:8082/          # Baza danych: połączona z 172.…
 
 Zmienia się tylko `config.cfg` na web02, a handler restartuje Apache.
 
-### Krok 9 — Pułapka: --limit i brak faktów
+**Gotowe, gdy:** strona web02 pokazuje „Baza danych: połączona z …”, a drugie uruchomienie `site.yml` daje `changed=0`.
+
+---
+
+## Dodatkowe
+
+### D1 — Pułapka: --limit i brak faktów
 
 ```bash
 ansible-playbook site.yml --limit appservers
@@ -139,11 +161,21 @@ Rozwiązanie: w playu aplikacji, w `pre_tasks` (jako pierwsze zadanie), zbierz f
 ansible-playbook site.yml --limit appservers      # działa, changed=0
 ```
 
+### D2 — Baza od środka
+
+Sprawdź modułem z kolekcji, że użytkownik aplikacji istnieje i ma uprawnienia do bazy:
+
+```bash
+ansible databases -b -m community.mysql.mysql_info -a "filter=users,databases"
+```
+
+W wyniku znajdź użytkownika `naszaaplikacja` z hostem `%` i bazę `naszaaplikacja`.
+
 ## Sprawdzenie
 - Dlaczego dane bazy są w `group_vars/all.yml`, a parametry roli MySQL w `group_vars/databases.yml`?
 - Skąd aplikacja zna adres bazy? Co zmienisz, gdy baza przeniesie się na inny host?
 - Dlaczego rola `aplikacja` nie odwołuje się sama do `groups['databases']`?
-- Po co `delegate_facts: true`? Co by się stało bez tego?
+- (dodatkowe) Po co `delegate_facts: true`? Co by się stało bez tego?
 
 Rozwiązanie: `odpowiedz/inventory/group_vars/databases.yml` i `appservers.yml`, `odpowiedz/site.yml`,
 `odpowiedz/roles/aplikacja/templates/config.cfg.j2`.

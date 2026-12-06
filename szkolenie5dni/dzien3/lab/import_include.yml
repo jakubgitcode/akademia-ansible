@@ -1,5 +1,5 @@
 ---
-# L11, krok 8 — import_role kontra include_role. Tego playbooka nie uruchamiasz, tylko porównujesz:
+# L11, D2 — import_role kontra include_role. Tego playbooka nie uruchamiasz, tylko porównujesz:
 #   ansible-playbook import_include.yml --list-tasks
 #   ansible-playbook import_include.yml --list-tags
 

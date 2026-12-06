@@ -43,7 +43,7 @@ Jakub Muszyński
 - 14:25 · Restart bez przerwy: serial → L18, część B
 - 15:25 · throttle a restart w handlerze z pętlą → L18, część C; podsumowanie
 
-Laby: dzien4/lab · od dziś cztery hosty: web04 to środowisko dev
+Laby: dzien4/lab · w każdym najpierw kroki obowiązkowe
 
 ---
 
@@ -143,13 +143,17 @@ roles/   requirements.yml
 
 ## Lab L15 — część A
 
-**25 minut · L15\_srodowiska.md, kroki 1–7**
+**25 minut · L15\_srodowiska.md, część A**
+
+**Obowiązkowe (25 min): kroki 1–6**
 
 - inventory → inventories/prod; domyślnie dev
-- inventories/dev: web04 we wszystkich warstwach
+- inventories/dev/hosts.yml: web04 we wszystkich warstwach (gotowy plik)
 - zmienne dev: port aplikacji 8080, inne hasła
 
-**Gotowe, gdy: curl localhost:8084 pokazuje DEV, a prod --check daje changed=0**
+**Gotowe, gdy: curl localhost:8084 pokazuje DEV, drugie uruchomienie changed=0**
+
+Dodatkowe: prod --check bez zmian
 
 ---
 
@@ -180,7 +184,7 @@ roles/*/defaults/
 
 - Obok playbooka: to, czego środowiska nie zmieniają (spięcie z bazą, parametry roli MySQL)
 - W inventories/<środowisko>/: wartości różne dla środowisk (nazwy, porty, hasła)
-- Ta sama zmienna w obu miejscach = środowisko przegrywa (pułapka z L15, krok 9)
+- Ta sama zmienna w obu miejscach = środowisko przegrywa (pułapka z L15, D2)
 
 ---
 
@@ -239,12 +243,14 @@ W tasku:
 
 ## Lab L15 — część B
 
-**35 minut · L15\_srodowiska.md, kroki 8–12**
+**35 minut · L15\_srodowiska.md, część B**
+
+**Obowiązkowe (20 min): kroki 7–8**
 
 - wspólne zmienne do group\_vars obok site.yml
-- pułapka: kto wygrywa
 - kontenery.py: chmod +x, --list, ping
-- hybryda: grupa monitorowane; dwa -i naraz
+
+Dodatkowe: pułapka — kto wygrywa; hybryda: grupa monitorowane; dwa -i naraz
 
 ---
 
@@ -332,10 +338,13 @@ Lookup pobiera sekret w chwili uruchomienia: rotacja bez zmian w repozytorium, d
 
 **35 minut · L16\_vault.md**
 
+**Obowiązkowe (25 min): kroki 1–7**
+
 - group\_vars/all/ jako katalog: main.yml + vault.yml
 - hasła dev i prod, encrypt z --vault-id
-- przeciek przez --diff i pętlę → diff: false, no\_log, 0640
-- rotacja hasła jednym uruchomieniem
+- vault\_identity\_list w ansible.cfg; site.yml: changed=0
+
+Dodatkowe: przeciek przez --diff → diff: false, no\_log, 0640; rotacja hasła; encrypt\_string; git diff
 
 ---
 
@@ -422,9 +431,12 @@ np: (apt-add-repository + apt-get install)
 
 **35 minut · L17\_diagnostyka.md**
 
+**Obowiązkowe (25 min): część A**
+
 - debuguj.yml: pięć błędów, po jednym na uruchomienie
 - czytaj Origin i caused by
-- moduł ping rozpakowany i zmieniony na web04
+
+Dodatkowe: moduł ping rozpakowany i zmieniony na web04
 
 ---
 
@@ -483,9 +495,12 @@ np: (apt-add-repository + apt-get install)
 
 **35 minut · L18\_sterowanie.md, część A**
 
-- sterowanie.yml: TODO 1–5
-- -e zepsuj=true: zmiana wycofana, strona działa
+**Obowiązkowe (20 min): kroki 1–2**
+
+- sterowanie.yml: TODO 1–4 (fragmenty w instrukcji)
 - site.yml przywraca stan z kodu
+
+Dodatkowe: TODO 5 rescue; -e zepsuj=true — zmiana wycofana, strona działa
 
 ---
 
@@ -523,6 +538,8 @@ Sam węzeł może już działać, a load balancer jeszcze go omija. Następny re
 ## Lab L18 — część B
 
 **35 minut · L18\_sterowanie.md, część B**
+
+**Obowiązkowe: kroki 3–6**
 
 - drugi terminal: pętla z curl — co widzi użytkownik
 - restart bez serial: 502; z serial: 1 — same 200
@@ -570,8 +587,11 @@ W restart\_wezla.yml każde zadanie z delegate\_to: "{{ wezel }}". Wzorzec z res
 
 **15 minut · L18\_sterowanie.md, część C**
 
+**Obowiązkowe: krok 7**
+
 - restart\_throttle.yml: dlaczego są 502?
-- restart\_klastra.yml: same 200; z awarią — przerwane przed web03
+
+Dodatkowe: restart\_klastra.yml — same 200; z awarią przerwane przed web03
 
 ---
 
@@ -590,7 +610,7 @@ W restart\_wezla.yml każde zadanie z delegate\_to: "{{ wezel }}". Wzorzec z res
 ## Zadanie domowe
 
 - Środowisko test: co trzeba dodać? Zrób to na papierze (albo w repozytorium)
-- L16, dodatkowe: git diff dla plików vault
+- Dodatkowe kroki, których nie zdążyłeś — np. L16 D1 (przecieki), L18 D1 (rescue)
 - Pomyśl o restarcie, który robisz w pracy ręcznie: który wzorzec z L18 pasuje?
 - Pytania z sekcji „Sprawdzenie” w L15–L18 — omówimy rano
 

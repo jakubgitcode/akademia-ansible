@@ -1,23 +1,29 @@
 # L16 — Sekrety: ansible-vault (blok 3, 35 min)
 
+Obowiązkowe: kroki 1–7 (ok. 25 minut). Potem dodatkowe D1–D4.
+
 **Problem:** hasła do bazy leżą jawnym tekstem w plikach, które trafią do repozytorium. Każdy, kto ma dostęp do gita,
 zna hasło do bazy produkcyjnej.
 
-## Krok 1 — Gdzie są sekrety
+---
+
+## Część obowiązkowa
+
+### Krok 1 — Gdzie są sekrety
 
 ```bash
 grep -rn "haslo" inventories group_vars
 ```
 
-## Krok 2 — Wzorzec: jawny odnośnik, zaszyfrowana wartość
+### Krok 2 — Wzorzec: jawny odnośnik, zaszyfrowana wartość
 
 W każdym środowisku zamień plik `group_vars/all.yml` na katalog — Ansible wczytuje wszystkie pliki z katalogu grupy:
 
 ```bash
-for e in dev prod; do
-  mkdir inventories/$e/group_vars/all
-  mv inventories/$e/group_vars/all.yml inventories/$e/group_vars/all/main.yml
-done
+mkdir inventories/dev/group_vars/all
+mv inventories/dev/group_vars/all.yml inventories/dev/group_vars/all/main.yml
+mkdir inventories/prod/group_vars/all
+mv inventories/prod/group_vars/all.yml inventories/prod/group_vars/all/main.yml
 ```
 
 W `main.yml` każdego środowiska zamień wartości haseł na odnośniki:
@@ -27,17 +33,26 @@ db_haslo: "{{ vault_db_haslo }}"
 db_haslo_root: "{{ vault_db_haslo_root }}"
 ```
 
-Obok utwórz `vault.yml` z prawdziwymi wartościami (tymi samymi co dotąd — po zaszyfrowaniu nic się nie zmieni na serwerach):
+Obok utwórz `vault.yml` z prawdziwymi wartościami (tymi samymi co dotąd — po zaszyfrowaniu nic się nie zmieni na serwerach).
+`inventories/dev/group_vars/all/vault.yml`:
 
 ```yaml
 ---
-vault_db_haslo: "…"
-vault_db_haslo_root: "…"
+vault_db_haslo: "Dev-Baza-2026"
+vault_db_haslo_root: "Dev-Root-2026"
+```
+
+`inventories/prod/group_vars/all/vault.yml`:
+
+```yaml
+---
+vault_db_haslo: "Szkolenie-Baza-2026"
+vault_db_haslo_root: "Szkolenie-Root-2026"
 ```
 
 Dlaczego dwie zmienne: `grep db_haslo` dalej znajdzie, skąd bierze się hasło, choć sama wartość jest zaszyfrowana.
 
-## Krok 3 — Hasła do vault, poza repozytorium
+### Krok 3 — Hasła do vault, poza repozytorium
 
 ```bash
 echo 'dev-szkolenie'  > ~/.vault_dev
@@ -47,7 +62,7 @@ chmod 600 ~/.vault_dev ~/.vault_prod
 
 > Plik z hasłem nie może być wykonywalny — Ansible uruchomiłby go jak skrypt zwracający hasło.
 
-## Krok 4 — Szyfrowanie: osobne hasło dla każdego środowiska
+### Krok 4 — Szyfrowanie: osobne hasło dla każdego środowiska
 
 ```bash
 ansible-vault encrypt --vault-id dev@~/.vault_dev   inventories/dev/group_vars/all/vault.yml
@@ -57,7 +72,7 @@ head -1 inventories/dev/group_vars/all/vault.yml     # $ANSIBLE_VAULT;1.2;AES256
 
 Etykieta (`dev`, `prod`) mówi Ansible, którym hasłem otworzyć plik.
 
-## Krok 5 — Dev z hasłem z ansible.cfg
+### Krok 5 — Dev z hasłem z ansible.cfg
 
 ```bash
 ansible-playbook site.yml --check        # błąd: no vault secrets found — Ansible nie zna hasła
@@ -74,17 +89,36 @@ ansible-playbook site.yml                                    # changed=0 — te 
 ansible-vault view inventories/dev/group_vars/all/vault.yml  # podgląd bez odszyfrowania pliku na dysku
 ```
 
-## Krok 6 — Prod tylko z hasłem prod
+### Krok 6 — Prod tylko z hasłem prod
 
 ```bash
 ansible-playbook -i inventories/prod site.yml --check                                   # błąd: brak hasła prod
-ansible-playbook -i inventories/prod site.yml --check --vault-id prod@~/.vault_prod     # zmiana tylko w pip (L15, krok 7)
+ansible-playbook -i inventories/prod site.yml --check --vault-id prod@~/.vault_prod     # zmiana tylko w pip (L15, D1)
 ansible-playbook -i inventories/prod site.yml --check --vault-id prod@prompt            # albo hasło wpisane ręcznie
 ```
 
 Tak wygląda podział w firmie: hasło dev zna zespół, hasło prod — tylko CI albo AWX (dzień 5).
 
-## Krok 7 — Przeciek: hasło w wyniku
+### Krok 7 — Prod w labie bez wpisywania hasła
+
+W labie oba hasła są na Twojej maszynie, więc dopisz prod w `ansible.cfg`:
+
+```ini
+vault_identity_list = dev@~/.vault_dev, prod@~/.vault_prod
+```
+
+```bash
+ansible-playbook -i inventories/prod site.yml        # changed=0 — te same hasła, tylko zaszyfrowane
+```
+
+**Gotowe, gdy:** w `inventories/*/group_vars/all/vault.yml` jest szyfrogram (`$ANSIBLE_VAULT;1.2;AES256;…`),
+a `site.yml` na dev i na prod przechodzi z `changed=0`.
+
+---
+
+## Dodatkowe
+
+### D1 — Przeciek: hasło w wyniku i poprawki
 
 Sprawdź, co zobaczyłby ktoś, kto czyta log wdrożenia (zmiana hasła tylko na próbę, bez zmian na serwerach):
 
@@ -99,7 +133,7 @@ Na ansible-core 2.22 zobaczysz `'password': '$REDACTED$'`, a zmianę `config.cfg
 wartości przekazane do parametrów-haseł modułów. Nie polegaj na tym — starsze wersje (i wiele środowisk w firmach)
 tego nie robią, a hasło wypisane np. przez `debug` albo zapisane w pliku czytelnym dla wszystkich nadal wycieka.
 
-## Krok 8 — Poprawki
+Poprawki:
 
 1. W `roles/aplikacja/tasks/main.yml`, w zadaniu „Wgraj konfigurację aplikacji”:
    - `diff: false` (poziom zadania, obok `notify`) — Ansible zgłosi zmianę pliku bez pokazywania treści;
@@ -110,44 +144,33 @@ tego nie robią, a hasło wypisane np. przez `debug` albo zapisane w pliku czyte
 ansible-playbook site.yml --check --diff -e vault_db_haslo=Podglad-Hasla-123 | grep -c Podglad-Hasla-123   # 0
 ansible-playbook site.yml
 ansible web04 -b -m command -a "stat -c '%a %U %G' /var/www/naszaaplikacja/config.cfg"     # 640 root www-data
+ansible-playbook -i inventories/prod site.yml                                              # poprawki także na prod
 ```
 
 > `no_log: true` ukrywa cały wynik zadania, także komunikat błędu. Używaj go tam, gdzie wynik zawiera sekret,
 > a do diagnozy włączaj chwilowo (np. zmienną, jak `mysql_hide_passwords` w roli z Galaxy).
 
-## Krok 9 — Rotacja hasła
+### D2 — Rotacja hasła
 
 ```bash
 ansible-vault edit inventories/dev/group_vars/all/vault.yml     # vault_db_haslo: "Dev-Baza-2026-v2"
-ansible-playbook site.yml --diff                                # nowe hasło nie pojawia się w wyniku
+ansible-playbook site.yml --diff                                # po D1: nowe hasło nie pojawia się w wyniku
 curl -s http://localhost:8084/ | grep -o 'Baza danych: [^<]*'    # połączona — baza i aplikacja mają nowe hasło
 ```
 
 Jedno uruchomienie zmieniło hasło użytkownika w MySQL i w konfiguracji aplikacji, a handler zrestartował Apache.
 
-## Krok 10 — encrypt_string: pojedyncza wartość
+### D3 — encrypt_string: pojedyncza wartość
 
 ```bash
 ansible-vault encrypt_string --encrypt-vault-id dev 'tajny-klucz' --name vault_klucz_api
 ```
 
-Hasło dev Ansible bierze z `vault_identity_list`; `--encrypt-vault-id dev` mówi, którym hasłem szyfrować.
+Hasło dev Ansible bierze z `vault_identity_list` (krok 5); `--encrypt-vault-id dev` mówi, którym hasłem szyfrować.
 Wynik (`vault_klucz_api: !vault | …`) można wkleić do zwykłego, jawnego pliku YAML. Wygodne dla jednej wartości;
 przy wielu sekretach czytelniejszy jest osobny `vault.yml`.
 
-## Krok 11 — Prod w labie bez wpisywania hasła
-
-W labie oba hasła są na Twojej maszynie, więc dopisz prod w `ansible.cfg`:
-
-```ini
-vault_identity_list = dev@~/.vault_dev, prod@~/.vault_prod
-```
-
-```bash
-ansible-playbook -i inventories/prod site.yml        # poprawki z kroku 8 także na prod
-```
-
-## Dodatkowe — zmiany w plikach vault w gicie
+### D4 — Zmiany w plikach vault w gicie
 
 `git diff` na zaszyfrowanym pliku pokazuje szyfrogram. Git może go odszyfrować przy porównaniu:
 
@@ -167,9 +190,9 @@ w całości hasłem szkolenia i `git log -p` z odszyfrowaną różnicą; instruk
 
 ## Sprawdzenie
 - Dlaczego dwie zmienne (`db_haslo` i `vault_db_haslo`) zamiast jednej zaszyfrowanej?
-- Czym różni się `ansible-vault encrypt` od `encrypt_string`?
 - Kto w Twojej firmie powinien znać hasło vault prod?
-- Gdzie poza plikami vault wyciekają sekrety? (wynik `--diff`, pętle, `-v`, uprawnienia plików na serwerze)
+- (dodatkowe) Czym różni się `ansible-vault encrypt` od `encrypt_string`?
+- (dodatkowe) Gdzie poza plikami vault wyciekają sekrety? (wynik `--diff`, pętle, `-v`, uprawnienia plików na serwerze)
 - Systemy zewnętrzne: kiedy HashiCorp Vault, AWS Secrets Manager albo CyberArk zamiast ansible-vault?
 
 Rozwiązanie: `odpowiedz/inventories/*/group_vars/all/`, `odpowiedz/group_vars/databases.yml`,
