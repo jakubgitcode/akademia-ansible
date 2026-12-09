@@ -1,0 +1,72 @@
+// Dzień 5, pipeline/README.md — PRZYKŁAD do przeczytania: projekt z L19 (projekt/) wdrażany z Jenkinsa.
+// W repozytorium projektu: plik Jenkinsfile w głównym katalogu. W Jenkinsie: New Item → Pipeline,
+// Definition: Pipeline script from SCM (adres repozytorium, gałąź main, Script Path: Jenkinsfile).
+//
+// Agent z etykietą „ansible” to maszyna, na której Jenkins wykonuje kroki: ansible-core, ansible-lint,
+// dostęp SSH do hostów. Poświadczenia (Manage Jenkins → Credentials):
+//   akademia-lab-ssh          SSH Username with private key — klucz do hostów (jak Machine w AWX)
+//   vault-dev, vault-prod     Secret file — plik z hasłem vault danego środowiska (jak Vault w AWX)
+pipeline {
+  agent { label 'ansible' }
+
+  parameters {                                     // jak ankieta (Survey) w AWX: pytania przy uruchomieniu
+    choice(name: 'SRODOWISKO', choices: ['dev', 'prod'], description: 'inventories/<środowisko>')
+    string(name: 'WERSJA', defaultValue: '1.0', description: 'aplikacja_wersja')
+  }
+
+  options {
+    disableConcurrentBuilds()                      // dwa wdrożenia naraz na te same hosty — nigdy
+    buildDiscarder(logRotator(numToKeepStr: '50'))
+  }
+
+  environment {
+    ANSIBLE_FORCE_COLOR = 'true'
+  }
+
+  stages {
+    stage('Zależności') {
+      steps {
+        sh 'ansible-galaxy install -r requirements.yml'
+      }
+    }
+
+    stage('ansible-lint') {
+      steps {
+        sh 'ansible-lint --exclude galaxy'          // galaxy/: role z Galaxy, nie nasze
+      }
+    }
+
+    stage('Podgląd zmian (--check --diff)') {
+      steps {
+        // Hasła i klucz tylko na czas kroku, w plikach tymczasowych; Jenkins maskuje je w logu.
+        // Polecenia w pojedynczych apostrofach: zmienne rozwija powłoka, nie Groovy (sekrety nie trafiają do skryptu).
+        withCredentials([
+          sshUserPrivateKey(credentialsId: 'akademia-lab-ssh', keyFileVariable: 'KLUCZ'),
+          file(credentialsId: "vault-${params.SRODOWISKO}", variable: 'VAULT')
+        ]) {
+          sh 'ansible-playbook -i "inventories/$SRODOWISKO" site.yml -e ansible_ssh_private_key_file="$KLUCZ" --vault-id "$SRODOWISKO@$VAULT" -e aplikacja_wersja="$WERSJA" --check --diff'
+        }
+      }
+    }
+
+    stage('Zgoda na prod') {                       // jak RBAC w AWX: kto może wdrożyć na prod
+      when { expression { params.SRODOWISKO == 'prod' } }
+      steps {
+        timeout(time: 30, unit: 'MINUTES') {
+          input message: "Wdrożyć wersję ${params.WERSJA} na prod?", ok: 'Wdrażaj', submitter: 'wdrozenia-prod'
+        }
+      }
+    }
+
+    stage('Wdrożenie') {
+      steps {
+        withCredentials([
+          sshUserPrivateKey(credentialsId: 'akademia-lab-ssh', keyFileVariable: 'KLUCZ'),
+          file(credentialsId: "vault-${params.SRODOWISKO}", variable: 'VAULT')
+        ]) {
+          sh 'ansible-playbook -i "inventories/$SRODOWISKO" site.yml -e ansible_ssh_private_key_file="$KLUCZ" --vault-id "$SRODOWISKO@$VAULT" -e aplikacja_wersja="$WERSJA" --diff'
+        }
+      }
+    }
+  }
+}

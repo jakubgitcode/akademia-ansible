@@ -1,0 +1,65 @@
+# Dzień 5, pipeline/README.md — PRZYKŁAD do przeczytania: projekt z L19 (projekt/) wdrażany z GitHub Actions.
+# W repozytorium projektu: .github/workflows/wdrozenie.yml. Uruchomienie: zakładka Actions → Wdrożenie → Run workflow.
+#
+# Ustawienia repozytorium (Settings → Environments): środowiska dev i prod, w każdym sekrety
+#   SSH_KLUCZ    klucz prywatny do hostów (jak Machine w AWX)
+#   VAULT_HASLO  hasło vault tego środowiska (jak Vault w AWX)
+# W prod: Required reviewers — wdrożenie czeka, aż wskazana osoba je zatwierdzi (jak RBAC w AWX).
+#
+# Hosty laboratorium nie są widoczne z internetu, więc wdrożenie idzie na własnym runnerze (self-hosted)
+# w sieci z hostami. Test (lint) może iść na maszynie GitHuba.
+name: Wdrożenie
+
+on:
+  workflow_dispatch:                 # jak ankieta (Survey) w AWX: pola przy uruchomieniu
+    inputs:
+      srodowisko:
+        description: Środowisko (inventories/<środowisko>)
+        type: choice
+        options: [dev, prod]
+        default: dev
+      wersja:
+        description: aplikacja_wersja
+        type: string
+        default: "1.0"
+
+concurrency: wdrozenie-${{ inputs.srodowisko }}    # dwa wdrożenia naraz na te same hosty — nigdy
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.12"}
+      - run: pip install ansible-lint
+      - run: ansible-galaxy install -r requirements.yml
+      - run: ansible-lint --exclude galaxy        # galaxy/: role z Galaxy, nie nasze
+
+  wdrozenie:
+    needs: test
+    runs-on: [self-hosted, ansible]
+    environment: ${{ inputs.srodowisko }}          # sekrety środowiska i zatwierdzenie dla prod
+    env:                                           # pola formularza przez zmienne, nie wklejane w skrypt
+      SRODOWISKO: ${{ inputs.srodowisko }}
+      WERSJA: ${{ inputs.wersja }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: ansible-galaxy install -r requirements.yml
+      - name: Klucz SSH i hasło vault z sekretów (pliki tylko na czas zadania)
+        env:
+          SSH_KLUCZ: ${{ secrets.SSH_KLUCZ }}
+          VAULT_HASLO: ${{ secrets.VAULT_HASLO }}
+        run: |
+          umask 077
+          printf '%s\n' "$SSH_KLUCZ" > "$RUNNER_TEMP/klucz"
+          printf '%s\n' "$VAULT_HASLO" > "$RUNNER_TEMP/vault"
+      - name: Wdrożenie
+        run: >-
+          ansible-playbook -i "inventories/$SRODOWISKO" site.yml
+          -e ansible_ssh_private_key_file="$RUNNER_TEMP/klucz"
+          --vault-id "$SRODOWISKO@$RUNNER_TEMP/vault"
+          -e aplikacja_wersja="$WERSJA" --diff
+      - name: Sprzątanie
+        if: always()
+        run: rm -f "$RUNNER_TEMP/klucz" "$RUNNER_TEMP/vault"

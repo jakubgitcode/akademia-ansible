@@ -13,6 +13,7 @@ i **dodatkowe** kroki D1, D2, … dla tych, którzy skończą wcześniej.
 | [L19, część C](L19_awx.md#część-c--awx-jako-kod-blok-3) | blok 3 | AWX jako kod: kolekcja `awx.awx` | kroki 7–9 | 30 min |
 | [Instalacja AWX](awx/INSTALACJA.md) | blok 3, pokaz | k3s, AWX Operator, AWX 24.6.1 | pokaz | 10 min |
 | [L20](L20_jakosc.md) | bloki 4 i 5 | ansible-lint (`--fix`), Molecule; dodatkowe: poprawki ręczne, test w CI | kroki 1–7 | 35 + 35 min |
+| [Ansible w pipeline](pipeline/README.md) | blok 5, po L20 | ten sam projekt z Jenkinsa i GitHub Actions zamiast AWX: przykłady do przeczytania | — (cały dodatkowy) | — |
 | [L21](L21_przyspieszanie.md) | blok 6 | lookupy, delegacja, `async`; przyspieszanie; dodatkowe: pamięć faktów, mitogen | część A, kroki 1–3 | 35 min |
 | L1, część B: `~/dzien1/L1_srodowisko.md` (w repozytorium `dzien1/lab/`) | blok 7, w `~/dzien1` | `ansible.cfg`, przypięta wersja, `source_me.sh` | cała | 7 min |
 | [L22](L22_modul.md) | w domu | własny moduł | — (cały dodatkowy) | 10 min |

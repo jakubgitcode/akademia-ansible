@@ -270,6 +270,25 @@ Przykład do skopiowania: jakosc/ci.PRZYKLAD.yml.
 
 ---
 
+## Ansible w pipeline: cztery drogi
+
+```
+             AWX / Ascender   Jenkins             GitHub Actions
+ankieta      Survey           parameters          workflow_dispatch
+hasła        Credentials      Credentials         Secrets
+kto na prod  RBAC: Execute    input + submitter   Required reviewers
+harmonogram  Schedule         triggers: cron      on: schedule
+
+w środku zawsze: ansible-playbook -i inventories/prod site.yml …
+```
+
+- AWX, Ascender: Ansible w centrum, przycisk dla wielu osób; koszt: Kubernetes
+- Jenkins, GitHub Actions: Ansible jako etap pipeline'u, po teście
+
+Przykłady: pipeline/README.md (Jenkinsfile, workflow GitHub Actions).
+
+---
+
 ## Lab L20 — część B
 
 **35 minut · L20\_jakosc.md, część B**
@@ -319,7 +338,7 @@ poll: 0          # nie czekaj; wynik: async_status
 
 ## Callback -> profilowanie
 
-![h:440](slajdy_obrazy/s022_1.png)
+![h:440](slajdy_obrazy/s023_1.png)
 
 ---
 
@@ -417,7 +436,7 @@ $ **.** source\_me.sh
 $ source source_me.sh
 ```
 
-![bg right:45% contain](slajdy_obrazy/s028_2.png)
+![bg right:45% contain](slajdy_obrazy/s029_2.png)
 
 ---
 
@@ -516,4 +535,4 @@ library/naszaaplikacja_info.py
 
 
 
-![bg right:45% contain](slajdy_obrazy/s036_3.png)
+![bg right:45% contain](slajdy_obrazy/s037_3.png)
