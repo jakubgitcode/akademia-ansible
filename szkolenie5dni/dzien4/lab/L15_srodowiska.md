@@ -8,6 +8,20 @@ dev to cała aplikacja na jednym hoście web04. Różnice opisują tylko zmienne
 
 ## Część A — inventory per środowisko (blok 1, obowiązkowe)
 
+### Na start — zależności z Galaxy
+
+`~/dzien4` to nowy katalog: nie ma w nim `galaxy/` z dnia 3 (jest w `.gitignore`, do repozytorium trafia tylko
+`requirements.yml`). Bez tego krok 6 kończy się błędem `the role 'geerlingguy.mysql' was not found`.
+
+```bash
+source ~/venv-ansible/bin/activate
+cd ~/dzien4
+ansible-galaxy install -r requirements.yml
+ansible-galaxy role list               # geerlingguy.mysql, 6.5.0
+```
+
+Tak samo po każdym `git clone` projektu: najpierw `ansible-galaxy install -r requirements.yml`, potem playbook.
+
 ### Krok 1 — Prod to dotychczasowe inventory
 
 ```bash

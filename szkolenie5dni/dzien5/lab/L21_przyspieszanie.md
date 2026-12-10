@@ -6,6 +6,7 @@ Pracujesz w `projekt/`. Obowiązkowe: część A i kroki 1–3 części B (ok. 2
 
 ```bash
 cd ~/dzien5/projekt
+ansible-galaxy install -r requirements.yml   # raz w nowym katalogu: bez tego część B nie znajdzie roli geerlingguy.mysql
 time ansible-playbook ciekawostki.yml
 cat wdrozenia.log
 ```
