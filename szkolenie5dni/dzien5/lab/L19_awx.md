@@ -143,13 +143,18 @@ ANSIBLE_COLLECTIONS_PATH=awx/kolekcje ansible-playbook awx/awx_jako_kod.yml
 curl -s http://localhost:8081/ | grep -o 'Wersja: [^<]*'      # 1.2 — ustawione z kodu przez AWX
 ```
 
-Uruchom drugi raz: `changed=0` także dla obiektów AWX (poza uruchomieniem zadania).
+Uruchom drugi raz. Projekt, źródło inventory i szablon: `ok` — moduły porównują stan w AWX z kodem i nic nie zmieniają.
+`changed` zostaje przy synchronizacji i uruchomieniu zadania (to akcje, nie stan), przy poświadczeniach (AWX nie oddaje
+sekretów, więc moduł nie ma z czym porównać i zapisuje je za każdym razem) i przy inventory, choć zmienne są te same.
+Ostrzeżenie `Value for result key 'finished' of type str was converted to bool` przy synchronizacji pochodzi
+z kolekcji awx.awx — nie przeszkadza.
 
 ### Krok 9 — Wróć do wersji z kodu
 
 Launch szablonu `kursant01-site-prod` z ankietą `1.0` (albo `ansible-playbook -i inventories/prod site.yml`).
 
-**Gotowe, gdy:** w AWX są obiekty z przyrostkiem `-kod`, drugie uruchomienie nie zmienia obiektów, strona pokazuje 1.0.
+**Gotowe, gdy:** w AWX są obiekty z przyrostkiem `-kod`, drugie uruchomienie daje `ok` dla projektu i szablonu,
+strona pokazuje 1.0.
 
 ---
 
