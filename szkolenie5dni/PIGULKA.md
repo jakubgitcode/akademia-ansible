@@ -11,10 +11,10 @@ każdym temacie.
 
 ## 0. Ansible w jednym obrazku
 
-```
-control node ──SSH──► host: moduł (mały program w Pythonie) ──► wynik JSON ──► control node
-(Ansible, inventory,       uruchomiony z Twoimi parametrami,
- playbooki)                potem usunięty
+```mermaid
+flowchart LR
+    A["<b>control node</b><br/>Ansible, inventory, playbooki"] -- "SSH: moduł i parametry" --> B["<b>host</b><br/>moduł (mały program w Pythonie)<br/>uruchomiony, potem usunięty"]
+    B -- "wynik JSON: ok, changed, failed" --> A
 ```
 
 - Ansible instalujesz **tylko na control node**. Na hostach wystarczy SSH i Python (bez Pythona: moduł `raw`).
