@@ -24,6 +24,17 @@ pipeline {
   }
 
   stages {
+    stage('Opis buildu') {                         // lista buildów: „#7 prod 1.1” zamiast samego „#7”
+      steps {
+        script {
+          def kto = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
+          currentBuild.displayName = "#${env.BUILD_NUMBER} ${params.SRODOWISKO} ${params.WERSJA}"
+          currentBuild.description = "Środowisko: ${params.SRODOWISKO}, wersja: ${params.WERSJA}" +
+            (kto ? ", uruchomił: ${kto[0].userId}" : ', uruchomienie automatyczne')   // jak kolumna Launched by w AWX
+        }
+      }
+    }
+
     stage('Zależności') {
       steps {
         sh 'ansible-galaxy install -r requirements.yml'

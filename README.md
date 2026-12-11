@@ -8,6 +8,7 @@ lab-env/              hosty web01–web04 w Dockerze (Ubuntu 24.04, systemd, SSH
 inventory/szkolenie/  te same hosty na maszynach w chmurze: zapas, gdy Docker nie działa, i do rozwiązań
 pokaz_vault/          ansible-vault w publicznym repo: plik zaszyfrowany w całości, git diff na sekretach
 szkolenie5dni/dzienN/ lab/ (instrukcje L1–L22, pliki, rozwiązania) i prezentacja dnia (dni 1–5)
+szkolenie5dni/PIGULKA.md  najważniejsze rzeczy z pięciu dni na ok. 10 stronach: do powtórki i jako ściąga
 ```
 
 | Dzień | Temat | Laby |
