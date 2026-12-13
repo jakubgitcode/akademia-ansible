@@ -1,15 +1,15 @@
-# Ansible — pigułka wiedzy ze szkolenia 5-dniowego
+# Ansible — pigułka wiedzy
 
-Najważniejsze rzeczy z pięciu dni w jednym pliku: do powtórki po szkoleniu i do szukania wzoru w pracy.
-Szczegóły, polecenia krok po kroku i rozwiązania są w labach (`dzien1/` … `dzien5/`), numery labów podane są przy
-każdym temacie.
+Najważniejsze rzeczy o Ansible ułożone tematami: od pierwszego polecenia, przez playbooki i role, do wdrożeń
+z AWX i CI. Do powtórki, do szukania wzoru w pracy i na start bez szkolenia. Ćwiczenia z rozwiązaniami są
+w `dzien1/` … `dzien5/`; który lab ćwiczy który temat, pokazuje mapa na końcu.
 
 > **Prawdą jest repozytorium, nie serwer.** Stan infrastruktury opisuje kod w gicie. Ręczna zmiana na serwerze
 > zniknie przy następnym uruchomieniu playbooka.
 
 ---
 
-## 0. Ansible w jednym obrazku
+## 1. Ansible w jednym obrazku
 
 ```mermaid
 flowchart LR
@@ -38,9 +38,7 @@ flowchart LR
 
 ---
 
-## Dzień 1 — inventory, ad-hoc, YAML i Jinja2, playbook, zmienne
-
-### Instalacja (L1)
+## 2. Instalacja i konfiguracja
 
 ```bash
 python3 -m venv ~/venv-ansible && source ~/venv-ansible/bin/activate
@@ -49,9 +47,27 @@ ansible --version
 ```
 
 venv nie zaśmieca systemu i pozwala mieć różne wersje Ansible dla różnych projektów. Po otwarciu nowego terminala
-trzeba znowu wykonać `source …/activate`.
+trzeba znowu wykonać `source …/activate`. Na Pythonie 3.12 (Ubuntu 24.04) dostaniesz ansible-core 2.21, na 3.13 — 2.22.
 
-### Inventory (L1, L5)
+**Skąd Ansible bierze ustawienia** (od najsłabszego):
+
+```
+ansible.cfg  <  ANSIBLE_*  <  opcja polecenia (-i, -u, -f)  <  słowo w playbooku (remote_user:)
+             <  zmienna (ansible_user w inventory)  <  -e
+```
+
+- Ansible czyta **jeden** `ansible.cfg`: z `ANSIBLE_CONFIG`, z bieżącego katalogu, `~/.ansible.cfg` albo
+  `/etc/ansible/ansible.cfg` — pierwszy znaleziony. W katalogu zapisywalnym dla wszystkich (np. `/mnt/c` w WSL)
+  pomija go bez błędu.
+- `ansible-config dump --only-changed` — co jest ustawione i skąd (źródło w nawiasie);
+  `ansible-config init --disabled -t all > pelny.cfg` — wszystkie opcje z opisami.
+- Pułapka: „dałem `-u admin`, a łączy się jako `ubuntu`” — `ansible_user` z inventory wygrywa z `-u`.
+- `ansible.cfg` trzymaj **w projekcie**. Z czasem trafia tam: `inventory`, `roles_path`, `collections_path`,
+  `vault_identity_list`, `callbacks_enabled`, `pipelining` (rozdziały 7, 9, 13).
+
+---
+
+## 3. Inventory i polecenia ad-hoc
 
 ```yaml
 all:
@@ -71,7 +87,12 @@ ansible-inventory --host web01         # wszystkie zmienne hosta, bez łączenia
 ansible all -m ping                    # ping = logowanie SSH + uruchomienie Pythona, nie ICMP
 ```
 
-### Polecenia ad-hoc (L2)
+- `hosts: all:!appservers` — wszystkie oprócz grupy; `--limit web02` — tylko część hostów z playa.
+- **Inventory dynamiczne:** skrypt (wykonywalny, zwraca JSON na `--list`) albo wtyczka (np. `amazon.aws.aws_ec2`:
+  filtry po tagach, grupy z tagów). **Hybrydowe:** katalog z dynamicznym źródłem i plikiem statycznym, który dokłada
+  grupy.
+
+**Ad-hoc** — jedno zadanie bez playbooka, do sprawdzenia czegoś albo jednorazowej zmiany:
 
 ```bash
 ansible <hosty|grupa> -m <moduł> -a "<parametry>" [--become] [--check --diff]
@@ -85,7 +106,9 @@ ansible webservers -m apt -a "name=tree update_cache=true cache_valid_time=3600"
 - `'$USER'` w apostrofach rozwija powłoka na hoście; w `"..."` — Twoja powłoka, zanim ruszy Ansible.
 - Dokumentacja modułu: `ansible-doc ansible.builtin.file` (na końcu `EXAMPLES`), krótko: `ansible-doc -s …`.
 
-### YAML i Jinja2 (L3)
+---
+
+## 4. YAML i Jinja2
 
 ```yaml
 pakiety: [nginx, postgresql]          # lista, liczona od 0
@@ -103,8 +126,11 @@ uzytkownicy:                          # lista słowników
 - Wartość zaczynająca się od `{{` musi być w cudzysłowie: `path: "{{ katalog }}"`.
 - Uprawnienia zawsze jako napis: `mode: '0755'` (bez apostrofów YAML zrobi z tego liczbę).
 - Po `map` i `selectattr` dopisz `| list`, inaczej dostaniesz `<generator object …>`.
+- Szablony (`.j2`) to ten sam Jinja2: `{% for %}`, `{% if %}`, `{# komentarz #}`.
 
-### Playbook (L4)
+---
+
+## 5. Playbook i moduły
 
 ```yaml
 ---
@@ -138,7 +164,32 @@ ansible-playbook site.yml                    # dwa razy: drugi raz changed=0
   Moduł sprawdza stan. Gdy modułu nie ma: `command` z `creates:` / `removes:` (pomiń, gdy plik jest / go nie ma),
   a dla odczytów `changed_when: false`.
 
-### Zmienne i ich priorytety (L5)
+| Potrzeba | Moduł | Ważne parametry |
+|---|---|---|
+| pakiety | `ansible.builtin.apt` | `name` (lista), `state: present/absent/latest`, `update_cache`, `cache_valid_time`, `purge` |
+| usługa | `ansible.builtin.service` | `state: started/restarted`, `enabled: true` (wstanie po restarcie serwera) |
+| cały plik z szablonu | `ansible.builtin.template` | `src`, `dest`, `mode`, `owner`, `backup` |
+| jedna linia | `ansible.builtin.lineinfile` | `regexp` (którą linię), `line` (nowa treść) |
+| kilka linii | `ansible.builtin.blockinfile` | `block: |`, `marker` (znaczniki BEGIN/END) |
+| plik bez zmian | `ansible.builtin.copy` | `src`/`content`, `force: false` (tylko gdy pliku nie ma) |
+| plik z hosta do siebie | `ansible.builtin.fetch` | `src`, `dest` (zapisuje w `dest/<host>/…`) |
+| katalog, link, uprawnienia | `ansible.builtin.file` | `state: directory/link/absent`, `mode` |
+
+- `state: present` daje ten sam wynik za tydzień; `latest` — nie.
+- Ręczna zmiana na serwerze? Następne uruchomienie ją cofa; `--check --diff` pokaże, co przywróci.
+
+**Wdrożenie aplikacji z instrukcji dewelopera** — każdy krok instrukcji to zadanie: pakiety (`apt`) → katalogi
+(`file`) → kod (`copy` z `src: katalog/`; ukośnik na końcu = zawartość katalogu) → virtualenv i zależności (`pip`
+z `requirements` i `virtualenv`) → konfiguracja z szablonów (`template`) → włączenie strony (`command` z `creates`)
+→ usługa.
+
+- Przykładowe pliki od dewelopera (`*.example`) zamieniasz w szablony `.j2`: ścieżki, porty i nazwy → zmienne.
+- Moduł może potrzebować bibliotek na hoście (`pip` — pakietu `python3-packaging`): sekcja „Requirements”
+  w `ansible-doc`.
+
+---
+
+## 6. Zmienne
 
 Od najsłabszej do najsilniejszej (uproszczone; pełna lista ma 22 poziomy, „Understanding variable precedence”):
 
@@ -155,41 +206,16 @@ register, set_fact
 
 - Wartość, która na jednym serwerze jest inna: `host_vars/<host>.yml`. Wspólna dla grupy: `group_vars/<grupa>.yml`.
 - Zmienne specjalne: `inventory_hostname`, `group_names`, `groups`, `hostvars`, `ansible_facts`.
+- Struktura faktu przed użyciem: `ansible web01 -m setup -a "filter=ansible_default_ipv4"`.
+- `register` zapisuje wynik zadania, `set_fact` wylicza nową zmienną; obie żyją do końca uruchomienia, per host.
 - `-e 'zmienna="dwa słowa"'` — zewnętrzne apostrofy, inaczej powłoka zje cudzysłowy i wartością będzie `dwa`.
+- `-e` to zawsze napis: `-e app_debug=false` w `when` wymaga `| bool`.
 
 ---
 
-## Dzień 2 — moduły, szablony, warunki, pętle, wdrożenie, handlery, tagi
+## 7. Sterowanie zadaniami
 
-### Skąd Ansible bierze ustawienia (L6, część 0)
-
-```
-ansible.cfg  <  ANSIBLE_*  <  opcja polecenia (-i, -u, -f)  <  słowo w playbooku (remote_user:)
-             <  zmienna (ansible_user w inventory)  <  -e
-```
-
-- Ansible czyta **jeden** `ansible.cfg`: z `ANSIBLE_CONFIG`, z bieżącego katalogu, `~/.ansible.cfg` albo
-  `/etc/ansible/ansible.cfg` — pierwszy znaleziony. W katalogu zapisywalnym dla wszystkich (np. `/mnt/c` w WSL)
-  pomija go bez błędu.
-- `ansible-config dump --only-changed` — co jest ustawione i skąd (źródło w nawiasie).
-- Pułapka: „dałem `-u admin`, a łączy się jako `ubuntu`” — `ansible_user` z inventory wygrywa z `-u`.
-
-### Typowe operacje administracyjne (L6)
-
-| Potrzeba | Moduł | Ważne parametry |
-|---|---|---|
-| pakiety | `ansible.builtin.apt` | `name` (lista), `state: present/absent/latest`, `update_cache`, `cache_valid_time`, `purge` |
-| usługa | `ansible.builtin.service` | `state: started/restarted`, `enabled: true` (wstanie po restarcie serwera) |
-| cały plik z szablonu | `ansible.builtin.template` | `src`, `dest`, `mode`, `owner`, `backup` |
-| jedna linia | `ansible.builtin.lineinfile` | `regexp` (którą linię), `line` (nowa treść) |
-| kilka linii | `ansible.builtin.blockinfile` | `block: |`, `marker` (znaczniki BEGIN/END) |
-| plik bez zmian | `ansible.builtin.copy` | `src`/`content`, `force: false` (tylko gdy pliku nie ma) |
-| plik z hosta do siebie | `ansible.builtin.fetch` | `src`, `dest` (zapisuje w `dest/<host>/…`) |
-
-- `state: present` daje ten sam wynik za tydzień; `latest` — nie.
-- Ręczna zmiana na serwerze? Następne uruchomienie ją cofa; `--check --diff` pokaże, co przywróci.
-
-### Warunki, pętle, register, set_fact (L7)
+### Warunki, pętle, wynik zadania
 
 ```yaml
     - name: Katalogi aplikacji
@@ -206,30 +232,30 @@ ansible.cfg  <  ANSIBLE_*  <  opcja polecenia (-i, -u, -f)  <  słowo w playbook
         mode: '0644'
       when: "'prod' in group_names"          # w when bez {{ }}
 
-    - name: Sprawdź pliki
-      ansible.builtin.stat:
-        path: "{{ item }}"
-      loop: "{{ pliki }}"
-      register: konfigi                      # wynik pętli: konfigi.results[*].stat.exists, .item
+    - name: Policz błędy w logu
+      ansible.builtin.command: grep -c ERROR /var/log/app/error.log
+      register: bledy
+      changed_when: false                      # odczyt to nie zmiana
+      failed_when: bledy.rc > 1                # rc=1 (brak trafień) to nie błąd
+
+    - name: Czekaj, aż aplikacja odpowie
+      ansible.builtin.uri: { url: http://localhost/health }
+      register: zdrowie
+      until: zdrowie.status == 200
+      retries: 10
+      delay: 2
 ```
 
-- `when` z wartości tekstowej zawsze z `| bool` (`-e app_debug=false` to napis). Od ansible-core 2.19 bez tego jest
-  błąd „Conditionals must have a boolean result”.
-- Lista warunków w `when:` = wszystkie muszą być spełnione.
+- `when` z wartości tekstowej zawsze z `| bool`. Od ansible-core 2.19 bez tego jest błąd
+  „Conditionals must have a boolean result”. Lista warunków w `when:` = wszystkie muszą być spełnione.
+- Wynik pętli z `register`: `wynik.results[*]`, w każdym elemencie `.item` i wynik modułu.
 - `loop_control: { label: "{{ item.name }}" }` — czytelny log przy pętli po słownikach.
-- `register` zapisuje wynik zadania, `set_fact` wylicza nową zmienną; obie żyją do końca uruchomienia, per host.
+- `assert` z `that:` i `fail_msg:` zamienia „coś nie działa” w czytelny komunikat z nazwą hosta.
+- `block` / `rescue` (tylko po błędzie w `block`: wycofanie zmiany) / `always` (zawsze: wpis w logu).
+  W `rescue` podawaj `owner`, `group`, `mode` jawnie.
+- `ignore_errors: true` — błąd zostaje, play idzie dalej; `failed_when: false` — to nie jest błąd; `rescue` — obsługa.
 
-### Wdrożenie aplikacji (L8)
-
-Instrukcja dewelopera → playbook, krok po kroku: pakiety (`apt`) → katalogi (`file`) → kod (`copy` z `src: katalog/`;
-ukośnik na końcu = zawartość katalogu) → virtualenv i zależności (`pip` z `requirements` i `virtualenv`) →
-konfiguracja z szablonów (`template`) → włączenie strony (`command` z `creates`) → usługa.
-
-- Przykładowe pliki od dewelopera (`*.example`) zamieniasz w szablony `.j2`: ścieżki, porty i nazwy → zmienne.
-- Moduł może potrzebować bibliotek na hoście (`pip` — pakietu `python3-packaging`): sekcja „Requirements”
-  w `ansible-doc`.
-
-### Handlery (L9)
+### Handlery
 
 ```yaml
   tasks:
@@ -253,7 +279,7 @@ konfiguracja z szablonów (`template`) → włączenie strony (`command` z `crea
   powiadomi. Ratunek: `--force-handlers` albo `force_handlers: true` w playu.
 - Nazwa w `notify` musi być identyczna z `name` handlera (wielkość liter też).
 
-### Tagi (L10)
+### Tagi
 
 ```bash
 ansible-playbook wgraj_aplikacje.yml --list-tags
@@ -265,17 +291,16 @@ ansible-playbook wgraj_aplikacje.yml --tags diagnostyka       # zadania z [never
 Tagi to skrót przy pracy nad częścią playbooka. Nie służą do ustalania kolejności wdrożenia (od tego są role
 i osobne playbooki). Wystarczą 2–4 tagi i `never` do diagnostyki.
 
-### Playbook od asystenta AI (L10, D2)
+### Gdzie wykonuje się zadanie
 
-Zanim uruchomisz: pełne nazwy modułów, moduł zamiast `shell` tam, gdzie istnieje, `--syntax-check`,
-`--check --diff`, drugie uruchomienie z `changed=0` i bez błędów, właściwa kolejność (najpierw zatrzymaj usługę,
-potem usuń pakiet). Do zewnętrznych narzędzi nie wklejasz haseł, kluczy ani adresów firmowych serwerów.
+- `lookup()` / `query()` wykonują się **na control node** (w AWX — w kontenerze zadania), nie na hoście.
+  `lookup` zwraca napis, `query` — listę.
+- `delegate_to: localhost` + `run_once: true` — jedno zadanie dla całej grupy (wpis w logu, wywołanie API).
+- `async: 60` + `poll: 0` — długie zadanie w tle; `async_status` sprawdza je później.
 
 ---
 
-## Dzień 3 — role, Galaxy, trzy warstwy, skalowanie
-
-### Rola (L11)
+## 8. Role i kolekcje
 
 ```bash
 ansible-galaxy role init roles/aplikacja
@@ -291,7 +316,8 @@ ansible-galaxy role init roles/aplikacja
 | `meta/main.yml` | opis, platformy, zależności |
 
 - Zmienne roli z przedrostkiem nazwy roli (`aplikacja_port`), żeby nie zderzyły się z innymi rolami.
-- **Dowód refaktoryzacji:** rola uruchomiona na hoście postawionym starym playbookiem daje `changed=0`.
+  Handlery też: dwa handlery o tej samej nazwie w różnych rolach — wykona się tylko jeden.
+- **Dowód refaktoryzacji** (playbook → rola): rola uruchomiona na hoście postawionym starym playbookiem daje `changed=0`.
 - Cudzej roli nie zmieniasz: podajesz parametry w `group_vars`. Parametry, które ktoś ma zmieniać — `defaults/`;
   `vars/` tylko na to, czego nie wolno nadpisać.
 
@@ -302,9 +328,7 @@ ansible-galaxy role init roles/aplikacja
 | `when` | dopisany do każdego zadania roli | sprawdzany raz |
 | `loop` | nie | tak — rola kilka razy z różnymi parametrami |
 
-Dwa handlery o tej samej nazwie w różnych rolach: wykona się tylko jeden. Nazywaj je z nazwą roli.
-
-### Galaxy i kolekcje (L12)
+**Galaxy i kolekcje:**
 
 ```yaml
 # requirements.yml — wersje przypięte, żeby za miesiąc zainstalować to samo
@@ -333,10 +357,12 @@ ansible-galaxy role list
 - Zanim użyjesz roli z Galaxy: kto ją utrzymuje (data ostatniego wydania, zgłoszenia), jakie ma parametry
   (`defaults/main.yml`, README), co robi (`tasks/main.yml`).
 
-### Projekt w warstwach (L13, L14)
+---
+
+## 9. Projekt: warstwy i środowiska
 
 ```
-klient ──► loadbalancers (nginx) ──► appservers (Apache + aplikacja) ──► databases (MySQL)
+klient ──> loadbalancers (nginx) ──> appservers (Apache + aplikacja) ──> databases (MySQL)
 ```
 
 ```yaml
@@ -374,9 +400,8 @@ klient ──► loadbalancers (nginx) ──► appservers (Apache + aplikacja)
 - Rola jest ogólna (dostaje `aplikacja_baza_host`), spięcie z konkretnym inventory robi `group_vars`.
 - **Skalowanie = jedna linia w inventory** (nowy host w `appservers`) + `ansible-playbook site.yml`. Nowy host
   dostaje wszystko od zera, load balancer — nową linię `server`.
-- `hosts: all:!appservers` — wszystkie oprócz grupy.
 - Pułapka `--limit appservers`: play bazy się nie wykonuje, brak faktów bazy → `has no attribute 'default_ipv4'`.
-  Rozwiązanie w `pre_tasks`:
+  Rozwiązanie w `pre_tasks` (albo pamięć faktów, rozdział 13):
 
   ```yaml
       - name: Zbierz fakty hostów bazy danych
@@ -388,17 +413,7 @@ klient ──► loadbalancers (nginx) ──► appservers (Apache + aplikacja)
         tags: [always]
   ```
 
-### Diagnoza warstwami (L14, część B)
-
-Od tego, co widzi użytkownik, w dół: load balancer → każdy serwer aplikacji osobno → baza → kto słucha na portach
-(`ss -ltnp`), logi, `nginx -t`. Awaria jednego serwera za load balancerem jest niewidoczna z zewnątrz — monitoring
-sprawdza każdy serwer. Naprawa: `site.yml --check --diff` (co odbiega od kodu), potem `site.yml`.
-
----
-
-## Dzień 4 — środowiska, vault, diagnostyka, kontrolowane zmiany
-
-### Wiele środowisk (L15)
+**Wiele środowisk:**
 
 ```
 projekt/
@@ -417,11 +432,10 @@ projekt/
 - `group_vars/` obok playbooka **wygrywa** z `group_vars/` w inventory. Obok playbooka tylko to, czego środowiska
   nie zmieniają.
 - Kilka `-i` naraz Ansible łączy w jedno inventory: `-i inventories/dev -i inventories/prod` zmieni oba.
-- **Inventory dynamiczne:** skrypt (wykonywalny, zwraca JSON na `--list`) albo wtyczka (np. `amazon.aws.aws_ec2`:
-  filtry po tagach, grupy z tagów). **Hybrydowe:** katalog z dynamicznym źródłem i plikiem statycznym, który dokłada
-  grupy.
 
-### Sekrety: ansible-vault (L16)
+---
+
+## 10. Sekrety: ansible-vault
 
 ```yaml
 # inventories/prod/group_vars/all/main.yml — jawny odnośnik (grep znajdzie, skąd hasło)
@@ -451,13 +465,30 @@ vault_identity_list = dev@~/.vault_dev
 - `git diff` na plikach vault: `.gitattributes` z `diff=ansible-vault` i `git config diff.ansible-vault.textconv "ansible-vault view"`.
 - Wiele systemów i rotacja haseł: HashiCorp Vault, AWS Secrets Manager, CyberArk (lookupy z kolekcji).
 
-### Diagnostyka (L17)
+---
+
+## 11. Zmiany na produkcji bez przerwy w działaniu
+
+| | Działa na | Kiedy |
+|---|---|---|
+| `serial: 1` (albo `2`, `"25%"`) | cały play, partia hostów naraz | aktualizacja za load balancerem; błąd w partii zatrzymuje resztę; próg: `max_fail_percentage` |
+| `throttle: 1` | jedno zadanie | ograniczenie obciążenia (np. API); w `block` dotyczy każdego zadania osobno — nie zastąpi `serial` |
+| pętla z `delegate_to` w handlerze z `run_once` | wybrany fragment | restart klastra (Kafka, Elasticsearch) po jednym węźle, ze sprawdzeniem i `any_errors_fatal` |
+
+- Przed restartem kolejnego węzła sprawdź, czy poprzedni **wrócił do puli** (load balancer, klaster), a nie tylko,
+  czy wstał.
+- Przed wdrożeniem: `--check --diff` na prod. `--check` to symulacja, nie gwarancja: zadania zależne od
+  wcześniejszych zmian mogą w nim paść (`pip` z `requirements` zawsze zgłasza zmianę).
+- Po wdrożeniu: test w `post_tasks` (`uri` na `/health`, `assert`).
+
+---
+
+## 12. Diagnostyka
 
 Pętla: uruchom → przeczytaj komunikat → popraw **jeden** błąd → uruchom.
 
 - Komunikat: `[ERROR]` (co) · `Origin: plik:linia:kolumna` (gdzie) · `<<< caused by >>>` (przyczyna głębiej).
 - `-v` wynik zadań · `-vvv` połączenie i przesyłane pliki · `--start-at-task "…"` · `--step`.
-- Struktura faktu przed użyciem w szablonie: `ansible host -m setup -a "filter=ansible_default_ipv4"`.
 
 | Komunikat | Typowa przyczyna |
 |---|---|
@@ -471,53 +502,57 @@ Pętla: uruchom → przeczytaj komunikat → popraw **jeden** błąd → uruchom
 
 - Moduł od środka: `ANSIBLE_KEEP_REMOTE_FILES=1 ANSIBLE_PIPELINING=0 … -vvv`, potem na hoście
   `python3 AnsiballZ_*.py explode` i `execute`.
-- `--check` to symulacja, nie gwarancja: zadania zależne od wcześniejszych zmian mogą w nim paść (`pip`
-  z `requirements` zawsze zgłasza zmianę).
-
-### Sterowanie wykonaniem (L18)
-
-```yaml
-    - name: Odczytaj wersję
-      ansible.builtin.command: cat /var/www/app/VERSION
-      register: wersja
-      changed_when: false                      # odczyt to nie zmiana
-
-    - name: Czekaj, aż aplikacja odpowie
-      ansible.builtin.uri: { url: http://localhost/health }
-      register: zdrowie
-      until: zdrowie.status == 200
-      retries: 10
-      delay: 2
-
-    - name: Policz błędy w logu
-      ansible.builtin.command: grep -c ERROR /var/log/app/error.log
-      register: bledy
-      changed_when: false
-      failed_when: bledy.rc > 1                # rc=1 (brak trafień) to nie błąd
-```
-
-`assert` z `that:` i `fail_msg:` zamienia „coś nie działa” w czytelny komunikat z nazwą hosta.
-
-- `block` / `rescue` (tylko po błędzie w `block`: wycofanie zmiany) / `always` (zawsze: wpis w logu).
-  W `rescue` podawaj `owner`, `group`, `mode` jawnie.
-- `ignore_errors: true` — błąd zostaje, play idzie dalej; `failed_when: false` — to nie jest błąd; `rescue` — obsługa.
-
-**Zmiany bez przerwy w działaniu:**
-
-| | Działa na | Kiedy |
-|---|---|---|
-| `serial: 1` (albo `2`, `"25%"`) | cały play, partia hostów naraz | aktualizacja za load balancerem; błąd w partii zatrzymuje resztę; próg: `max_fail_percentage` |
-| `throttle: 1` | jedno zadanie | ograniczenie obciążenia (np. API); w `block` dotyczy każdego zadania osobno — nie zastąpi `serial` |
-| pętla z `delegate_to` w handlerze z `run_once` | wybrany fragment | restart klastra (Kafka, Elasticsearch) po jednym węźle, ze sprawdzeniem i `any_errors_fatal` |
-
-Przed restartem kolejnego węzła sprawdź, czy poprzedni **wrócił do puli** (load balancer, klaster), a nie tylko,
-czy wstał.
+- **Awaria usługi — warstwami**, od tego, co widzi użytkownik, w dół: load balancer → każdy serwer aplikacji osobno
+  → baza → kto słucha na portach (`ss -ltnp`), logi, `nginx -t`. Awaria jednego serwera za load balancerem jest
+  niewidoczna z zewnątrz — monitoring sprawdza każdy serwer. Naprawa: `site.yml --check --diff` (co odbiega
+  od kodu), potem `site.yml`.
 
 ---
 
-## Dzień 5 — AWX, jakość, przyspieszanie, utrzymanie
+## 13. Szybkość
 
-### AWX (L19)
+| Co | Jak | Zysk |
+|---|---|---|
+| gdzie ucieka czas | `callbacks_enabled = ansible.posix.profile_tasks` | najpierw zmierz |
+| pipelining | `[ssh_connection] pipelining = True` | moduł przez otwarte połączenie zamiast kopiowania pliku |
+| forks | `forks = 20` (domyślnie 5) | więcej hostów równolegle; ma sens przy dziesiątkach hostów |
+| pamięć faktów | `gathering = smart`, `fact_caching = jsonfile` (w zespole: Redis) | bez zbierania faktów co raz; `--limit` zna fakty innych hostów |
+| mitogen | strategia `mitogen_linear` | w naszym teście `site.yml` z ok. 38 do 22 s; sprawdzaj zgodność z wersją ansible-core |
+
+`pipelining` nie jest domyślny, bo psuje się przy `requiretty` w sudoers na starszych systemach.
+
+---
+
+## 14. Jakość: ansible-lint, Molecule, kod od AI
+
+```bash
+ansible-lint --offline                         # profil 'production' = najostrzejszy
+ansible-lint --offline --fix stary.yml         # FQCN, YAML zamiast klucz=wartość, yes → true; przejrzyj diff
+ansible-lint -L                                # opis reguł
+```
+
+`--fix` nie podejmie decyzji za Ciebie: `package-latest`, `command-instead-of-module`, `no-changed-when`,
+`risky-shell-pipe` (`set -o pipefail`), nazwy playów i zadań. Wyjątek z uzasadnieniem: `# noqa: nazwa-reguły`.
+
+```bash
+cd roles/aplikacja
+molecule test       # destroy → create → converge → idempotence → verify → destroy
+molecule converge && molecule login && molecule verify       # przy pisaniu testów
+```
+
+- `idempotence` — drugie uruchomienie roli musi dać `changed=0`.
+- `verify.yml` — zwykłe zadania (`uri`, `stat`, `assert`) sprawdzające wynik; test pilnuje, żeby nikt nie cofnął
+  zabezpieczeń (np. `0640` na pliku z hasłem).
+- W CI przy każdej zmianie: `ansible-lint` + `molecule test`; dopiero potem wdrożenie.
+
+**Playbook od asystenta AI** — zanim uruchomisz: pełne nazwy modułów, moduł zamiast `shell` tam, gdzie istnieje,
+`--syntax-check`, `--check --diff`, drugie uruchomienie z `changed=0` i bez błędów, właściwa kolejność (najpierw
+zatrzymaj usługę, potem usuń pakiet). Do zewnętrznych narzędzi nie wklejasz haseł, kluczy ani adresów firmowych
+serwerów.
+
+---
+
+## 15. Uruchamianie w zespole: AWX i pipeline
 
 | Twój projekt | AWX |
 |---|---|
@@ -540,8 +575,6 @@ czy wstał.
   AAP (Red Hat, z pomocą techniczną), Ascender (fork AWX, ta sama kolekcja `awx.awx`) albo CI, które już macie.
   Pojęcia (projekt, inventory, poświadczenia, szablony, RBAC) są wszędzie te same.
 
-### Ansible w pipeline (`dzien5/lab/pipeline/`)
-
 | | AWX / Ascender | Jenkins | GitHub Actions |
 |---|---|---|---|
 | sekrety | Credentials | `withCredentials` | Secrets środowiska |
@@ -558,74 +591,25 @@ ansible-playbook -i inventories/prod site.yml \
 
 Klucz przez `-e`, nie `--private-key`: zmienna z inventory wygrywa z opcją, wygrywa z nią tylko `-e`.
 
-### Jakość: ansible-lint i Molecule (L20)
+---
 
-```bash
-ansible-lint --offline                         # profil 'production' = najostrzejszy
-ansible-lint --offline --fix stary.yml         # FQCN, YAML zamiast klucz=wartość, yes → true; przejrzyj diff
-ansible-lint -L                                # opis reguł
-```
-
-`--fix` nie podejmie decyzji za Ciebie: `package-latest`, `command-instead-of-module`, `no-changed-when`,
-`risky-shell-pipe` (`set -o pipefail`), nazwy playów i zadań. Wyjątek z uzasadnieniem: `# noqa: nazwa-reguły`.
-
-```bash
-cd roles/aplikacja
-molecule test       # destroy → create → converge → idempotence → verify → destroy
-molecule converge && molecule login && molecule verify       # przy pisaniu testów
-```
-
-- `idempotence` — drugie uruchomienie roli musi dać `changed=0`.
-- `verify.yml` — zwykłe zadania (`uri`, `stat`, `assert`) sprawdzające wynik; test pilnuje, żeby nikt nie cofnął
-  zabezpieczeń (np. `0640` na pliku z hasłem).
-- W CI przy każdej zmianie: `ansible-lint` + `molecule test`; dopiero potem wdrożenie.
-
-### Lookupy, delegacja, async (L21, część A)
-
-- `lookup()` / `query()` wykonują się **na control node** (w AWX — w kontenerze zadania), nie na hoście.
-  `lookup` zwraca napis, `query` — listę.
-- `delegate_to: localhost` + `run_once: true` — jedno zadanie dla całej grupy (wpis w logu, wywołanie API).
-- `async: 60` + `poll: 0` — długie zadanie w tle; `async_status` sprawdza je później.
-
-### Przyspieszanie (L21, część B)
-
-| Co | Jak | Zysk |
-|---|---|---|
-| gdzie ucieka czas | `callbacks_enabled = ansible.posix.profile_tasks` | najpierw zmierz |
-| pipelining | `[ssh_connection] pipelining = True` | moduł przez otwarte połączenie zamiast kopiowania pliku |
-| forks | `forks = 20` (domyślnie 5) | więcej hostów równolegle; ma sens przy dziesiątkach hostów |
-| pamięć faktów | `gathering = smart`, `fact_caching = jsonfile` (w zespole: Redis) | bez zbierania faktów co raz; `--limit` zna fakty innych hostów |
-| mitogen | strategia `mitogen_linear` | w teście labów `site.yml` z ok. 38 do 22 s; sprawdzaj zgodność z wersją ansible-core |
-
-`pipelining` nie jest domyślny, bo psuje się przy `requiretty` w sudoers na starszych systemach.
-
-### Utrzymanie latami (L1, część B)
-
-`ansible.cfg` w projekcie zbiera wszystko z dni 3–5: `inventory`, `roles_path`, `collections_path`,
-`vault_identity_list`, `callbacks_enabled`, `pipelining`.
+## 16. Utrzymanie latami i rozszerzanie
 
 ```bash
 pip freeze | grep -iE '^ansible(-core)?==' > requirements.txt   # przypięta wersja Ansible
 pip install -r requirements.txt                                 # u każdego i w CI to samo
-ansible-config init --disabled -t all > pelny.cfg               # wszystkie opcje z opisami
 ```
 
-- `source_me.sh`: tworzy venv w projekcie, instaluje `requirements.txt`, ustawia zmienne `ANSIBLE_*` projektu.
+- `source_me.sh` w projekcie: tworzy venv, instaluje `requirements.txt`, ustawia zmienne `ANSIBLE_*` projektu.
 - Aktualizacja Ansible: nowy numer w `requirements.txt` → nowy venv → porting guide → lint i testy → przełączenie.
-- Na Pythonie 3.12 (Ubuntu 24.04) dostaniesz ansible-core 2.21, na 3.13 — 2.22.
-
-### Własny moduł (L22)
-
-Gdy żaden moduł nie pasuje, a `command` z parsowaniem robi się nieczytelny: plik Pythona w `library/` obok
-playbooka (dla innych zespołów: w kolekcji, `plugins/modules/`). W module: `DOCUMENTATION` i `EXAMPLES`
-(z nich jest `ansible-doc`), `argument_spec`, `supports_check_mode=True`, `fail_json` z czytelnym komunikatem,
-`exit_json(changed=…)`. Ansible z Pythona: `ansible-runner` (z niego korzysta AWX).
-
-### Windows
-
-`ansible_connection: winrm` albo `ssh` (Windows Server 2019+, z `ansible_shell_type: powershell`). Na hoście nie ma
-Pythona: moduły są w PowerShellu, `become` to `runas`. Kolekcje `ansible.windows`, `community.windows`,
-`microsoft.ad` (`win_feature`, `win_copy`, `win_service`, `win_powershell`). Inventory, playbooki i role te same.
+- **Własny moduł** — gdy żaden moduł nie pasuje, a `command` z parsowaniem robi się nieczytelny: plik Pythona
+  w `library/` obok playbooka (dla innych zespołów: w kolekcji, `plugins/modules/`). W module: `DOCUMENTATION`
+  i `EXAMPLES` (z nich jest `ansible-doc`), `argument_spec`, `supports_check_mode=True`, `fail_json` z czytelnym
+  komunikatem, `exit_json(changed=…)`. Ansible z Pythona: `ansible-runner` (z niego korzysta AWX).
+- **Windows:** `ansible_connection: winrm` albo `ssh` (Windows Server 2019+, z `ansible_shell_type: powershell`).
+  Na hoście nie ma Pythona: moduły są w PowerShellu, `become` to `runas`. Kolekcje `ansible.windows`,
+  `community.windows`, `microsoft.ad` (`win_feature`, `win_copy`, `win_service`, `win_powershell`). Inventory,
+  playbooki i role te same.
 
 ---
 
@@ -648,7 +632,7 @@ ansible-vault encrypt | view | edit | encrypt_string
 ansible-lint --offline ; molecule test
 ```
 
-## Dziesięć pułapek, na które trafiliśmy
+## Dziesięć częstych pułapek
 
 1. Brak `| bool` w `when` przy wartości z `-e` albo z napisu.
 2. `notify`, `when`, `loop`, `tags` wcięte pod parametrami modułu zamiast na poziomie zadania.
@@ -672,6 +656,26 @@ ansible-lint --offline ; molecule test
 - [ ] `site.yml` jako opis stanu: drugie uruchomienie daje `changed=0`
 - [ ] `ansible-lint` (profil production) i Molecule w CI przed wdrożeniem
 - [ ] prod tylko jawnie: z AWX/CI, z zatwierdzeniem, `serial` przy usługach za load balancerem
+
+## Gdzie to przećwiczyć
+
+| Temat | Laby |
+|---|---|
+| 2. Instalacja i konfiguracja | `dzien1/lab/L1`, `dzien2/lab/L6_0`; utrzymanie wersji: `dzien1/lab/L1` część B |
+| 3. Inventory i ad-hoc | `dzien1/lab/L1`, `L2`, `L5`; inventory dynamiczne: `dzien4/lab/L15` |
+| 4. YAML i Jinja2 | `dzien1/lab/L3` |
+| 5. Playbook i moduły | `dzien1/lab/L4`, `dzien2/lab/L6`, wdrożenie: `dzien2/lab/L8` |
+| 6. Zmienne | `dzien1/lab/L5` |
+| 7. Sterowanie zadaniami | `dzien2/lab/L7`, `L9`, `L10`, `dzien4/lab/L18`, `dzien5/lab/L21` część A |
+| 8. Role i kolekcje | `dzien3/lab/L11`, `L12` |
+| 9. Warstwy i środowiska | `dzien3/lab/L13`, `L14`, `dzien4/lab/L15` |
+| 10. Sekrety | `dzien4/lab/L16` |
+| 11. Zmiany na produkcji | `dzien4/lab/L18` |
+| 12. Diagnostyka | `dzien4/lab/L17`, `dzien3/lab/L14` część B |
+| 13. Szybkość | `dzien5/lab/L21` część B |
+| 14. Jakość | `dzien5/lab/L20`, kod od AI: `dzien2/lab/L10` D2 |
+| 15. AWX i pipeline | `dzien5/lab/L19`, `dzien5/lab/pipeline/` |
+| 16. Własny moduł | `dzien5/lab/L22` |
 
 **Od czego zacząć jutro:** od jednej powtarzalnej czynności, którą robisz ręcznie co tydzień.
 Dokumentacja: docs.ansible.com; przed każdą aktualizacją ansible-core — porting guide.
